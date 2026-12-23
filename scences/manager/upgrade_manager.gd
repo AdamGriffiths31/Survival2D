@@ -4,59 +4,93 @@ extends Node
 @export var upgrade_screen_scene: PackedScene
 
 var current_upgrades = {}
-var upgrade_pool: WeightedTable = WeightedTable.new()
+var upgrade_pool := WeightedTable.new()
+var pending_levels := 0
+var active_screen: CanvasLayer
+var run_ended := false
 
-var upgrade_axe = preload("res://resources/upgrades/axe.tres")
-var upgrade_axe_damage = preload("res://resources/upgrades/axe_damage.tres")
-var upgrade_sword_rate = preload("res://resources/upgrades/sword_rate.tres")
-var upgrade_sword_damage = preload("res://resources/upgrades/sword_damage.tres")
-var upgrade_player_speed = preload("res://resources/upgrades/player_speed.tres")
+const Catalog = preload("res://scripts/upgrade_catalog.gd")
+const LIGHTNING = Catalog.LIGHTNING
+var upgrade_sword_rate = Catalog.SWORD_RATE
 
 
 func _ready():
-	upgrade_pool.add_item(upgrade_axe, 10)
-	upgrade_pool.add_item(upgrade_sword_rate, 10)
-	upgrade_pool.add_item(upgrade_sword_damage, 10)
-	upgrade_pool.add_item(upgrade_player_speed, 5)
-	experience_manager.level_up.connect(on_level_up)	
-
-func update_upgrade_pool(chosen_upgrade: AbilityUpgrade):
-	if chosen_upgrade.id == upgrade_axe.id:
-		upgrade_pool.add_item(upgrade_axe_damage, 10)
-
-func apply_upgrade(upgrade: AbilityUpgrade):	
-	var has_upgrade = current_upgrades.has(upgrade.id)
-	if !has_upgrade:
-		current_upgrades[upgrade.id] = {
-			"resource": upgrade,
-			"quantity": 1
-		}
-	else:
-		current_upgrades[upgrade.id]["quantity"] += 1
-	if upgrade.max_quantity > 0:
-		var current_quantity = current_upgrades[upgrade.id]["quantity"]
-		if current_quantity == upgrade.max_quantity:
-			upgrade_pool.remove_item(upgrade)
-	update_upgrade_pool(upgrade)
-	GameEvents.emit_ability_upgrade_added(upgrade,current_upgrades)
-	
-func pick_upgrade():
-	var chosen_upgrades: Array[AbilityUpgrade] = []
-	for i in 2:
-		if upgrade_pool.items.size() == chosen_upgrades.size():
-			break
-		var chosen_upgrade = upgrade_pool.pick_item(chosen_upgrades)
-		chosen_upgrades.append(chosen_upgrade)
-	return chosen_upgrades
+	for upgrade in Catalog.STARTING:
+		upgrade_pool.add_item(upgrade, Catalog.weight(upgrade))
+	experience_manager.level_up.connect(on_level_up)
 
 
-func on_upgrade_selected(upgrade: AbilityUpgrade):
-	apply_upgrade(upgrade)
+func unlock_followups(upgrade: AbilityUpgrade):
+	for followup in Catalog.followups_for(upgrade.id):
+		var locked_by = Catalog.exclusive_alternative(followup)
+		if current_upgrades.has(followup.id) or (locked_by != null and current_upgrades.has(locked_by.id)):
+			continue
+		if not upgrade_pool.items.any(func(item): return item.item == followup):
+			upgrade_pool.add_item(followup, Catalog.weight(followup))
+	var alternative = Catalog.exclusive_alternative(upgrade)
+	if alternative != null:
+		upgrade_pool.remove_item(alternative)
 
 
-func on_level_up(current_level: int):
-	var upgrade_screen_instance = upgrade_screen_scene.instantiate()
-	add_child(upgrade_screen_instance)
-	var chosen_upgrades = pick_upgrade()
-	upgrade_screen_instance.set_ability_upgrades(chosen_upgrades as Array[AbilityUpgrade])
-	upgrade_screen_instance.upgrade_selected.connect(on_upgrade_selected)
+func apply_upgrade(upgrade: AbilityUpgrade):
+	if run_ended or not upgrade_pool.items.any(func(item): return item.item == upgrade):
+		return
+	var entry = current_upgrades.get(upgrade.id, {"resource": upgrade, "quantity": 0})
+	if upgrade.max_quantity > 0 and entry.quantity >= upgrade.max_quantity:
+		return
+	entry.quantity += 1
+	current_upgrades[upgrade.id] = entry
+	if upgrade.max_quantity > 0 and entry.quantity == upgrade.max_quantity:
+		upgrade_pool.remove_item(upgrade)
+	if entry.quantity == 1:
+		unlock_followups(upgrade)
+	GameEvents.emit_ability_upgrade_added(upgrade, current_upgrades)
+
+
+func pick_upgrade() -> Array[AbilityUpgrade]:
+	var chosen: Array[AbilityUpgrade] = []
+	for i in mini(2, upgrade_pool.items.size()):
+		var upgrade = upgrade_pool.pick_item(chosen)
+		if upgrade != null:
+			chosen.append(upgrade)
+	return chosen
+
+
+func on_level_up(_current_level: int):
+	if run_ended:
+		return
+	pending_levels += 1
+	if active_screen == null:
+		show_next_upgrade()
+
+
+func show_next_upgrade():
+	if run_ended or active_screen != null:
+		return
+	var chosen = pick_upgrade() if pending_levels > 0 else []
+	if chosen.is_empty():
+		pending_levels = 0
+		get_tree().call_group("gameplay_hud", "show")
+		get_tree().paused = false
+		return
+
+	pending_levels -= 1
+	active_screen = upgrade_screen_scene.instantiate()
+	add_child(active_screen)
+	active_screen.set_ability_upgrades(chosen, current_upgrades)
+	active_screen.upgrade_selected.connect(apply_upgrade)
+	active_screen.tree_exited.connect(on_upgrade_closed)
+
+
+func on_upgrade_closed():
+	active_screen = null
+	if not run_ended:
+		show_next_upgrade.call_deferred()
+
+
+func cancel_upgrades():
+	# End-of-run UI owns the pause from this point onward.
+	run_ended = true
+	pending_levels = 0
+	if is_instance_valid(active_screen):
+		active_screen.queue_free()

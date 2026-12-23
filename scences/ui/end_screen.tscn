@@ -1,9 +1,12 @@
-[gd_scene load_steps=9 format=3 uid="uid://p3rcbac23c1c"]
+[gd_scene load_steps=10 format=3 uid="uid://p3rcbac23c1c"]
 
 [ext_resource type="Script" uid="uid://dcwq5dmg1sgf" path="res://scences/ui/end_screen.gd" id="1_5vpir"]
 [ext_resource type="AudioStream" uid="uid://db4hgk1knpwv4" path="res://assets/audio/jingles_Victory.ogg" id="2_4q6wo"]
 [ext_resource type="PackedScene" uid="uid://bensbhc4ym7ja" path="res://scences/ui/sound_button.tscn" id="2_io2u8"]
 [ext_resource type="AudioStream" uid="uid://5iejtnvgvsn7" path="res://assets/audio/jingles_Defeat.ogg" id="3_xbw1d"]
+
+[ext_resource type="Script" path="res://scences/ui/end_screen_panorama.gd" id="5_art"]
+[ext_resource type="Theme" path="res://resources/theme/relic_menu.tres" id="6_theme"]
 
 [sub_resource type="Animation" id="Animation_fx7uv"]
 length = 0.001
@@ -37,32 +40,15 @@ tracks/0/keys = {
 "values": [Color(1, 1, 1, 0), Color(1, 1, 1, 1)]
 }
 
-[sub_resource type="Animation" id="Animation_1vqso"]
-resource_name = "out"
-length = 0.15
-step = 0.05
-tracks/0/type = "value"
-tracks/0/imported = false
-tracks/0/enabled = true
-tracks/0/path = NodePath("ColorRect:modulate")
-tracks/0/interp = 1
-tracks/0/loop_wrap = true
-tracks/0/keys = {
-"times": PackedFloat32Array(0, 0.15),
-"transitions": PackedFloat32Array(1, 1),
-"update": 0,
-"values": [Color(1, 1, 1, 1), Color(1, 1, 1, 0)]
-}
-
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_22tis"]
 _data = {
 &"RESET": SubResource("Animation_fx7uv"),
-&"in": SubResource("Animation_6j7l6"),
-&"out": SubResource("Animation_1vqso")
+&"in": SubResource("Animation_6j7l6")
 }
 
 [node name="EndScreen" type="CanvasLayer"]
 process_mode = 3
+layer = 8
 script = ExtResource("1_5vpir")
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="."]
@@ -82,6 +68,7 @@ volume_db = -10.0
 bus = &"sfx"
 
 [node name="ColorRect" type="ColorRect" parent="."]
+unique_name_in_owner = true
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -89,65 +76,41 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0.607843, 0.298039, 0.639216, 0.352941)
 
-[node name="MarginContainer" type="MarginContainer" parent="."]
+[node name="CenterContainer" type="CenterContainer" parent="."]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="PanelContainer" type="PanelContainer" parent="MarginContainer"]
+[node name="PanelContainer" type="Control" parent="CenterContainer"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(488, 269)
+theme = ExtResource("6_theme")
 layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 4
 
-[node name="MarginContainer" type="MarginContainer" parent="MarginContainer/PanelContainer"]
-custom_minimum_size = Vector2(180, 0)
-layout_mode = 2
-theme_override_constants/margin_left = 8
-theme_override_constants/margin_top = 8
-theme_override_constants/margin_right = 8
-theme_override_constants/margin_bottom = 8
-
-[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer/PanelContainer/MarginContainer"]
-layout_mode = 2
-theme_override_constants/separation = 8
-
-[node name="TitleLabel" type="Label" parent="MarginContainer/PanelContainer/MarginContainer/VBoxContainer"]
+[node name="Panorama" type="Node2D" parent="CenterContainer/PanelContainer"]
 unique_name_in_owner = true
-layout_mode = 2
-theme_override_colors/font_shadow_color = Color(0.14902, 0.168627, 0.266667, 1)
-theme_override_colors/font_outline_color = Color(0.14902, 0.168627, 0.266667, 1)
-theme_override_constants/shadow_offset_x = 0
-theme_override_constants/shadow_offset_y = 0
-theme_override_constants/outline_size = 8
-theme_override_font_sizes/font_size = 32
-text = "Victory"
-horizontal_alignment = 1
-vertical_alignment = 1
+position = Vector2(-76, -44)
+script = ExtResource("5_art")
 
-[node name="DescriptionLabel" type="Label" parent="MarginContainer/PanelContainer/MarginContainer/VBoxContainer"]
+[node name="RestartButton" parent="CenterContainer/PanelContainer" instance=ExtResource("2_io2u8")]
 unique_name_in_owner = true
-layout_mode = 2
-theme_override_colors/font_shadow_color = Color(0.14902, 0.168627, 0.266667, 1)
-theme_override_colors/font_outline_color = Color(0.14902, 0.168627, 0.266667, 1)
-theme_override_constants/shadow_offset_x = 0
-theme_override_constants/shadow_offset_y = 0
-theme_override_constants/outline_size = 8
-text = "You won
-"
-horizontal_alignment = 1
+layout_mode = 0
+offset_left = 69.0
+offset_top = 213.0
+offset_right = 238.0
+offset_bottom = 249.0
+theme_override_font_sizes/font_size = 20
+theme_type_variation = &"RelicPrimary"
+text = "Play again"
 
-[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer/PanelContainer/MarginContainer/VBoxContainer"]
-layout_mode = 2
-
-[node name="RestartButton" parent="MarginContainer/PanelContainer/MarginContainer/VBoxContainer/VBoxContainer" instance=ExtResource("2_io2u8")]
+[node name="QuitButton" parent="CenterContainer/PanelContainer" instance=ExtResource("2_io2u8")]
 unique_name_in_owner = true
-layout_mode = 2
-text = "Restart"
-
-[node name="QuitButton" parent="MarginContainer/PanelContainer/MarginContainer/VBoxContainer/VBoxContainer" instance=ExtResource("2_io2u8")]
-unique_name_in_owner = true
-layout_mode = 2
-text = "Quit"
+layout_mode = 0
+offset_left = 250.0
+offset_top = 213.0
+offset_right = 419.0
+offset_bottom = 249.0
+theme_override_font_sizes/font_size = 20
+text = "Main menu"

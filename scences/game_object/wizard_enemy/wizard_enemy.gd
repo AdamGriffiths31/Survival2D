@@ -1,26 +1,16 @@
-extends CharacterBody2D
+extends "res://scences/game_object/basic_enemy/basic_enemy.gd"
 
-@onready var velocity_component = $VelocityComponent
-@onready var visuals: = $Visuals
+var is_moving := false
 
-var is_moving = false
 
-func _ready():
-	$HurtboxComponent.hit.connect(on_hit)
-
-func _process(delta):
+func _physics_process(delta: float) -> void:
 	if is_moving:
-		velocity_component.accelerate_to_player()
+		velocity_component.accelerate_to_player(delta)
 	else:
-		velocity_component.decelerate()
+		velocity_component.decelerate(delta)
 	velocity_component.move(self)
-	
-	var move_sign = sign(velocity.x)
-	if move_sign != 0:
-		visuals.scale = Vector2(-move_sign,1)
+	face_movement(-1.0)
 
-func set_is_moving(moving: bool):
+
+func set_is_moving(moving: bool) -> void:
 	is_moving = moving
-
-func on_hit():
-	$HitRandomAudioPlayerComponent.play_random()

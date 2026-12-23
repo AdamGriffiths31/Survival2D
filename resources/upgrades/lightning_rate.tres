@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="AbilityUpgrade" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://resources/upgrades/ability_upgrade.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "lightning_rate"
+max_quantity = 5
+name = "Storm Speed"
+description = "Cast lightning 0.2 seconds sooner."

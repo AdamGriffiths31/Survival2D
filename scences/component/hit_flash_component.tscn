@@ -6,6 +6,3 @@
 [node name="HitFlashComponent" type="Node"]
 script = ExtResource("1_nwqji")
 hit_flash_material = ExtResource("2_peewj")
-
-[node name="Sprite2D" type="Sprite2D" parent="."]
-material = ExtResource("2_peewj")

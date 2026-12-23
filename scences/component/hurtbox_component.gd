@@ -11,20 +11,23 @@ func _ready():
 	area_entered.connect(on_area_entered)
 
 func on_area_entered(other_area: Area2D):
-	if not other_area is HitboxComponent:
+	if not other_area is HitboxComponent or health_component == null:
 		return
-	if health_component == null:
+	apply_hit(other_area.damage_against(health_component.max_health))
+
+
+func apply_hit(amount: float):
+	if health_component == null or health_component.current_health <= 0:
 		return
-	var hitbox_component = other_area as HitboxComponent
-	health_component.damage(hitbox_component.damage)
+	health_component.damage(amount)
 	
 	var floating_text = floating_text_scene.instantiate() as Node2D
 	get_tree().get_first_node_in_group("foreground_layer").add_child(floating_text)
 	floating_text.global_position = global_position + (Vector2.UP * 16)
 	
 	var format_string = "%0.1f"
-	if round(hitbox_component.damage) == hitbox_component.damage:
+	if round(amount) == amount:
 		format_string = "%0.0f"
-	floating_text.start(format_string % hitbox_component.damage)
+	floating_text.start(format_string % amount)
 	
 	hit.emit()

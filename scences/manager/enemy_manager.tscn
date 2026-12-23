@@ -1,11 +1,14 @@
-[gd_scene load_steps=3 format=3 uid="uid://dncw8kr3xf2yt"]
+[gd_scene load_steps=4 format=3 uid="uid://dncw8kr3xf2yt"]
 
 [ext_resource type="Script" uid="uid://5e67u30j6152" path="res://scences/manager/enemy_manager.gd" id="1_ohrro"]
 [ext_resource type="PackedScene" uid="uid://c27gfece8suhg" path="res://scences/game_object/basic_enemy/basic_enemy.tscn" id="2_kuk8j"]
 
+[ext_resource type="PackedScene" path="res://scences/game_object/brute_enemy/brute_enemy.tscn" id="3_brute"]
+
 [node name="EnemyManager" type="Node"]
 script = ExtResource("1_ohrro")
 basic_enemy_scene = ExtResource("2_kuk8j")
+brute_enemy_scene = ExtResource("3_brute")
 
 [node name="Timer" type="Timer" parent="."]
 one_shot = true

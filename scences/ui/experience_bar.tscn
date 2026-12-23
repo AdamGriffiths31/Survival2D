@@ -2,30 +2,10 @@
 
 [ext_resource type="Script" uid="uid://t8q6wofy0wcl" path="res://scences/ui/experience_bar.gd" id="1_cppb6"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ytagv"]
-bg_color = Color(0, 0.6, 0.858824, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.8, 0.8, 0.8, 0)
+[ext_resource type="Script" path="res://scences/ui/relic_hud.gd" id="2_art"]
 
-[node name="ExperienceBar" type="CanvasLayer"]
+[node name="ExperienceBar" type="CanvasLayer" groups=["gameplay_hud"]]
 script = ExtResource("1_cppb6")
 
-[node name="MarginContainer" type="MarginContainer" parent="."]
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-
-[node name="ProgressBar" type="ProgressBar" parent="MarginContainer"]
-custom_minimum_size = Vector2(0, 8)
-layout_mode = 2
-size_flags_vertical = 8
-mouse_filter = 2
-theme_override_styles/fill = SubResource("StyleBoxFlat_ytagv")
-max_value = 1.0
-show_percentage = false
+[node name="Display" type="Node2D" parent="."]
+script = ExtResource("2_art")

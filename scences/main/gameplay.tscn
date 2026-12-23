@@ -1,0 +1,49 @@
+[gd_scene load_steps=13 format=3]
+
+[ext_resource type="PackedScene" uid="uid://dncw8kr3xf2yt" path="res://scences/manager/enemy_manager.tscn" id="1_8b1k0"]
+[ext_resource type="PackedScene" uid="uid://dtedyagwo4ye0" path="res://scences/ui/arena_time_ui.tscn" id="1_alpum"]
+[ext_resource type="PackedScene" uid="uid://bthscaer5sqkp" path="res://scences/game_object/player/player.tscn" id="1_gxn6r"]
+[ext_resource type="Script" uid="uid://bhcac1aj55wfy" path="res://scences/main/main.gd" id="1_tag4d"]
+[ext_resource type="PackedScene" uid="uid://co1qcp7qwf02m" path="res://scences/game_object/game_camera/game_camera.tscn" id="1_tb5vi"]
+[ext_resource type="PackedScene" uid="uid://bp5sh3kvud1h5" path="res://scences/ui/experience_bar.tscn" id="2_appit"]
+[ext_resource type="PackedScene" uid="uid://b761n1wckd1ns" path="res://scences/manager/arena_time_manager.tscn" id="2_d65mw"]
+[ext_resource type="PackedScene" uid="uid://bdk7ofc3b10b5" path="res://scences/ui/vignette.tscn" id="3_kxty1"]
+[ext_resource type="PackedScene" uid="uid://csbqqq0qfepa8" path="res://scences/manager/experience_manager.tscn" id="4_appit"]
+[ext_resource type="PackedScene" uid="uid://p3rcbac23c1c" path="res://scences/ui/end_screen.tscn" id="4_tag4d"]
+[ext_resource type="PackedScene" uid="uid://v0io52neam35" path="res://scences/manager/upgrade_manager.tscn" id="6_b5a5m"]
+[ext_resource type="PackedScene" uid="uid://c0tkiefiah00m" path="res://scences/game_object/wizard_enemy/wizard_enemy.tscn" id="7_4dvx8"]
+
+
+
+[node name="Main" type="Node"]
+script = ExtResource("1_tag4d")
+end_screen_scene = ExtResource("4_tag4d")
+
+[node name="Vignette" parent="." instance=ExtResource("3_kxty1")]
+
+[node name="ArenaTimeUI" parent="." node_paths=PackedStringArray("arena_time_manager") instance=ExtResource("1_alpum")]
+arena_time_manager = NodePath("../ArenaTimeManager")
+
+[node name="ExperienceBar" parent="." node_paths=PackedStringArray("experience_manager") instance=ExtResource("2_appit")]
+experience_manager = NodePath("../ExperienceManager")
+
+[node name="ArenaTimeManager" parent="." instance=ExtResource("2_d65mw")]
+
+[node name="EnemyManager" parent="." node_paths=PackedStringArray("arena_time_manager") instance=ExtResource("1_8b1k0")]
+wizard_enemy_scene = ExtResource("7_4dvx8")
+arena_time_manager = NodePath("../ArenaTimeManager")
+
+[node name="ExperienceManager" parent="." instance=ExtResource("4_appit")]
+
+[node name="UpgradeManager" parent="." node_paths=PackedStringArray("experience_manager") instance=ExtResource("6_b5a5m")]
+experience_manager = NodePath("../ExperienceManager")
+
+[node name="GameCamera" parent="." instance=ExtResource("1_tb5vi")]
+
+[node name="Entites" type="Node2D" parent="." groups=["entities_layer"]]
+y_sort_enabled = true
+
+[node name="Player" parent="Entites" instance=ExtResource("1_gxn6r")]
+unique_name_in_owner = true
+
+[node name="Foreground" type="Node2D" parent="." groups=["foreground_layer"]]

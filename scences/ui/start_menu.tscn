@@ -1,0 +1,160 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scences/ui/start_menu.gd" id="1_menu"]
+[ext_resource type="Script" path="res://scences/ui/start_menu_art.gd" id="2_art"]
+[ext_resource type="PackedScene" path="res://scences/ui/menu_tiles.tscn" id="3_tiles"]
+[ext_resource type="PackedScene" path="res://scences/main/desert_landmarks.tscn" id="4_desert"]
+[ext_resource type="PackedScene" path="res://scences/ui/vignette.tscn" id="5_vignette"]
+[ext_resource type="PackedScene" path="res://scences/ui/sound_button.tscn" id="6_button"]
+[ext_resource type="Theme" path="res://resources/theme/relic_menu.tres" id="7_theme"]
+
+[ext_resource type="Script" path="res://scences/ui/upgrade_guide.gd" id="8_guide"]
+
+[node name="StartMenu" type="Node2D"]
+script = ExtResource("1_menu")
+
+[node name="World" type="Node2D" parent="."]
+position = Vector2(280, 180)
+
+[node name="TileMap" parent="World" instance=ExtResource("3_tiles")]
+
+[node name="Desert" parent="World" instance=ExtResource("4_desert")]
+
+[node name="Vignette" parent="." instance=ExtResource("5_vignette")]
+
+[node name="UILayer" type="CanvasLayer" parent="."]
+layer = 8
+
+[node name="Art" type="Node2D" parent="UILayer"]
+script = ExtResource("2_art")
+
+[node name="MainControls" type="Control" parent="UILayer"]
+layout_mode = 0
+offset_right = 640.0
+offset_bottom = 360.0
+mouse_filter = 2
+theme = ExtResource("7_theme")
+
+[node name="StartButton" parent="UILayer/MainControls" instance=ExtResource("6_button")]
+layout_mode = 0
+focus_neighbor_top = NodePath("../QuitButton")
+focus_neighbor_bottom = NodePath("../UpgradesButton")
+offset_left = 41.0
+offset_top = 184.0
+offset_right = 248.0
+offset_bottom = 226.0
+theme_type_variation = &"RelicPrimary"
+text = "START GAME"
+
+[node name="UpgradesButton" parent="UILayer/MainControls" instance=ExtResource("6_button")]
+layout_mode = 0
+focus_neighbor_top = NodePath("../StartButton")
+focus_neighbor_bottom = NodePath("../SettingsButton")
+offset_left = 41.0
+offset_top = 231.0
+offset_right = 248.0
+offset_bottom = 260.0
+text = "Upgrades"
+
+[node name="SettingsButton" parent="UILayer/MainControls" instance=ExtResource("6_button")]
+layout_mode = 0
+focus_neighbor_top = NodePath("../UpgradesButton")
+focus_neighbor_bottom = NodePath("../QuitButton")
+offset_left = 41.0
+offset_top = 264.0
+offset_right = 248.0
+offset_bottom = 293.0
+text = "Settings"
+
+[node name="QuitButton" parent="UILayer/MainControls" instance=ExtResource("6_button")]
+layout_mode = 0
+focus_neighbor_top = NodePath("../SettingsButton")
+focus_neighbor_bottom = NodePath("../StartButton")
+offset_left = 41.0
+offset_top = 297.0
+offset_right = 248.0
+offset_bottom = 326.0
+text = "Quit"
+
+[node name="LevelControls" type="Control" parent="UILayer"]
+visible = false
+layout_mode = 0
+offset_right = 640.0
+offset_bottom = 360.0
+mouse_filter = 2
+theme = ExtResource("7_theme")
+
+[node name="DesertButton" parent="UILayer/LevelControls" instance=ExtResource("6_button")]
+layout_mode = 0
+focus_neighbor_top = NodePath("../BackButton")
+focus_neighbor_bottom = NodePath("../CryptButton")
+offset_left = 41.0
+offset_top = 151.0
+offset_right = 248.0
+offset_bottom = 196.0
+theme_type_variation = &"RelicPrimary"
+text = "SUN COURT"
+
+[node name="CryptButton" parent="UILayer/LevelControls" instance=ExtResource("6_button")]
+layout_mode = 0
+focus_neighbor_top = NodePath("../DesertButton")
+focus_neighbor_bottom = NodePath("../BackButton")
+offset_left = 41.0
+offset_top = 222.0
+offset_right = 248.0
+offset_bottom = 267.0
+theme_type_variation = &"RelicPrimary"
+text = "ROYAL CRYPT"
+
+[node name="BackButton" parent="UILayer/LevelControls" instance=ExtResource("6_button")]
+layout_mode = 0
+focus_neighbor_top = NodePath("../CryptButton")
+focus_neighbor_bottom = NodePath("../DesertButton")
+offset_left = 41.0
+offset_top = 296.0
+offset_right = 248.0
+offset_bottom = 325.0
+text = "Back"
+
+[node name="SettingsControls" type="Control" parent="UILayer"]
+visible = false
+layout_mode = 0
+offset_right = 640.0
+offset_bottom = 360.0
+mouse_filter = 2
+theme = ExtResource("7_theme")
+
+[node name="MusicSlider" type="HSlider" parent="UILayer/SettingsControls"]
+layout_mode = 0
+focus_neighbor_top = NodePath("../BackButton")
+focus_neighbor_bottom = NodePath("../EffectsSlider")
+offset_left = 45.0
+offset_top = 150.0
+offset_right = 244.0
+offset_bottom = 172.0
+step = 5.0
+
+[node name="EffectsSlider" type="HSlider" parent="UILayer/SettingsControls"]
+layout_mode = 0
+focus_neighbor_top = NodePath("../MusicSlider")
+focus_neighbor_bottom = NodePath("../BackButton")
+offset_left = 45.0
+offset_top = 226.0
+offset_right = 244.0
+offset_bottom = 248.0
+step = 5.0
+
+[node name="BackButton" parent="UILayer/SettingsControls" instance=ExtResource("6_button")]
+layout_mode = 0
+focus_neighbor_top = NodePath("../EffectsSlider")
+focus_neighbor_bottom = NodePath("../MusicSlider")
+offset_left = 41.0
+offset_top = 279.0
+offset_right = 248.0
+offset_bottom = 314.0
+theme_type_variation = &"RelicPrimary"
+text = "Back"
+
+[node name="UpgradeGuide" type="Node2D" parent="UILayer"]
+visible = false
+script = ExtResource("8_guide")

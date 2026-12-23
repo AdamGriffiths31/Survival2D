@@ -61,6 +61,7 @@ _data = {
 
 [node name="UpgradeScreen" type="CanvasLayer"]
 process_mode = 3
+layer = 3
 script = ExtResource("1_6j7l6")
 upgrade_card_scene = ExtResource("1_00lsg")
 
@@ -76,7 +77,30 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.607843, 0.298039, 0.639216, 0.352941)
+color = Color(0.208, 0.125, 0.188, 0.72)
+
+[node name="Heading" type="Label" parent="ColorRect"]
+offset_top = 25.0
+offset_right = 640.0
+offset_bottom = 56.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.792, 0.416, 1)
+theme_override_colors/font_outline_color = Color(0.188, 0.125, 0.208, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 32
+text = "LEVEL UP"
+horizontal_alignment = 1
+
+[node name="Prompt" type="Label" parent="ColorRect"]
+offset_top = 57.0
+offset_right = 640.0
+offset_bottom = 77.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.953, 0.808, 1)
+theme_override_colors/font_outline_color = Color(0.188, 0.125, 0.208, 1)
+theme_override_constants/outline_size = 3
+text = "Choose an upgrade"
+horizontal_alignment = 1
 
 [node name="MarginContainer" type="MarginContainer" parent="."]
 anchors_preset = 15
@@ -85,8 +109,11 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
+theme_override_constants/margin_top = 58
+
 [node name="CardContainer" type="HBoxContainer" parent="MarginContainer"]
 unique_name_in_owner = true
 layout_mode = 2
+theme_override_constants/separation = 22
 size_flags_horizontal = 4
 size_flags_vertical = 4

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="52" viewBox="0 0 48 52">
+<path fill="#282036" d="M17 1h14v3h4v3h5v17h-4v4h4v8h-4v7h-3v7h-9v-8h-3v8h-9v-7H8v-8H4v-7h5v-4H5V7h5V4h7z"/>
+<path fill="#67415c" d="M10 23h28v12h-3v8H24v-4h-3v4H12V34H8v-8z"/>
+<path fill="#45304b" d="M13 33h9v10h-9zM26 33h8v10h-8zM13 43h7v5h-7zM25 43h7v5h-7z"/>
+<path fill="#b46f35" d="M10 8h5V5h18v3h5v14h-6v-5H16v5h-6V8z"/>
+<path fill="#f1bf59" d="M16 3h15v3h5v5h-6V8H16V6h-1zM7 9h9v4H7zM7 15h9v4H7zM32 9h8v4h-8zM32 15h8v4h-8z"/>
+<path fill="#287d80" d="M10 6h6v3h-6zM32 6h5v3h-5zM8 13h8v2H8zM8 19h7v3H8zM32 13h8v2h-8zM33 19h6v3h-6z"/>
+<path fill="#282036" d="M15 8h18v15H15z"/>
+<path fill="#d49842" d="M17 9h14v12l-3 3h-8l-3-3z"/>
+<path fill="#fff0bb" d="M18 10h12v3H18zM18 17h4v2h-4zM26 17h4v2h-4z"/>
+<path fill="#282036" d="M18 13h5v3h-5zM25 13h5v3h-5zM22 20h4v2h-4z"/>
+<path fill="#69e1c2" d="M19 13h3v2h-3zM26 13h3v2h-3z"/>
+<path fill="#f1bf59" d="M9 24h7v3h6v3h4v-3h6v-3h7v6h-7v5H16v-5H9z"/>
+<path fill="#287d80" d="M12 26h6v3h-6zM30 26h6v3h-6zM18 30h12v2H18zM14 35h20v4H14z"/>
+<path fill="#ffe7a0" d="M21 30h6v4h-6zM22 35h4v4h-4z"/>
+<path fill="#b46f35" d="M8 31h6v5H8zM34 31h6v5h-6zM13 44h7v4h-7zM25 44h7v4h-7z"/>
+<path fill="#e8aa45" d="M8 31h5v2H8zM35 31h5v2h-5zM13 44h6v2h-6zM26 44h6v2h-6z"/>
+<!-- The royal staff is a distinct tall gold-and-teal silhouette. -->
+<path fill="#282036" d="M43 8h3v3h2v6h-2v32h-5V17h-3v-6h3V8z"/>
+<path fill="#b97738" d="M42 15h3v33h-3z"/>
+<path fill="#f1bf59" d="M42 9h3v3h2v3h-2v2h-4v-2h-2v-3h3zM42 19h1v27h-1z"/>
+<path fill="#69e1c2" d="M42 12h3v3h-3z"/>
+</svg>

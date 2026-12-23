@@ -1,27 +1,34 @@
 extends Node
 
-signal arena_difficulty_increased(arena_difficulty: int)
+signal time_expired
 
-const DIFFICULTY_INTERVAL = 5
+@onready var timer: Timer = $Timer
 
-@export var end_screen_scene: PackedScene
-@onready var timer = $Timer
+var spawning_finished := false
+var overtime_elapsed := 0.0
 
-var arena_difficulty = 0
 
 func _ready():
-	timer.timeout.connect(on_timer_timeout)
+	timer.timeout.connect(on_timeout)
+
+
+func configure_duration(seconds: float) -> void:
+	timer.start(seconds)
+
 
 func _process(delta):
-	var next_time_target = timer.wait_time - ((arena_difficulty+1) * DIFFICULTY_INTERVAL)
-	if timer.time_left <= next_time_target:
-		arena_difficulty += 1
-		arena_difficulty_increased.emit(arena_difficulty)
+	if spawning_finished:
+		overtime_elapsed += delta
 
-func get_time_elapsed():
+
+func on_timeout():
+	if spawning_finished:
+		return
+	spawning_finished = true
+	time_expired.emit()
+
+
+func get_time_elapsed() -> float:
+	if spawning_finished:
+		return timer.wait_time + overtime_elapsed
 	return timer.wait_time - timer.time_left
-
-func on_timer_timeout():
-	var end_screen_instance = end_screen_scene.instantiate()
-	add_child(end_screen_instance)
-	end_screen_instance.play_jingle()
