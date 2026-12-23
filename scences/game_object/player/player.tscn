@@ -100,6 +100,7 @@ libraries = {
 [node name="HealthComponent" parent="." instance=ExtResource("2_rtpck")]
 
 [node name="HitRandomStreamPlayer" parent="." instance=ExtResource("4_lhrib")]
+volume_db = -8.0
 streams = Array[AudioStream]([ExtResource("5_cdeck"), ExtResource("6_p1h8l"), ExtResource("7_w5adu"), ExtResource("8_rups1"), ExtResource("9_22vjr")])
 
 [node name="Abilities" type="Node" parent="."]

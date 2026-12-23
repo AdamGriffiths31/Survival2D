@@ -112,6 +112,7 @@ health_component = NodePath("../HealthComponent")
 sprite = NodePath("../Visuals/Sprite2D")
 
 [node name="HitRandomAudioPlayerComponent" parent="." instance=ExtResource("9_2ohrs")]
+volume_db = -16.0
 max_distance = 300.0
 streams = Array[AudioStream]([ExtResource("9_y7vuh"), ExtResource("11_h1lje"), ExtResource("12_3lmcc"), ExtResource("13_8rpra"), ExtResource("14_k7uu1")])
 

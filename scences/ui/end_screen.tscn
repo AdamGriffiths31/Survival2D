@@ -59,7 +59,7 @@ autoplay = "in"
 
 [node name="VictoryStreamPlayer" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("2_4q6wo")
-volume_db = -10.0
+volume_db = -13.0
 bus = &"sfx"
 
 [node name="DefeatStreamPlayer" type="AudioStreamPlayer" parent="."]

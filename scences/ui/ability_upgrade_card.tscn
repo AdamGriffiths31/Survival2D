@@ -207,10 +207,11 @@ focus_mode = 2
 script = ExtResource("1_kkrn6")
 
 [node name="HoverPlayerComponent" parent="." instance=ExtResource("2_k0rsq")]
-volume_db = -12.0
+volume_db = -20.0
 streams = Array[AudioStream]([ExtResource("3_4xaow"), ExtResource("4_14atm"), ExtResource("5_r712d"), ExtResource("6_gfrnc"), ExtResource("7_rgi63"), ExtResource("8_wcfeq"), ExtResource("9_2nb35"), ExtResource("10_dbpcf"), ExtResource("11_hhriu"), ExtResource("12_vkpgn")])
 
 [node name="ClickPlayerComponent" parent="." instance=ExtResource("2_k0rsq")]
+volume_db = -10.0
 streams = Array[AudioStream]([ExtResource("3_4xaow"), ExtResource("4_14atm"), ExtResource("5_r712d"), ExtResource("6_gfrnc"), ExtResource("7_rgi63"), ExtResource("8_wcfeq"), ExtResource("9_2nb35"), ExtResource("10_dbpcf"), ExtResource("11_hhriu"), ExtResource("12_vkpgn")])
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="."]

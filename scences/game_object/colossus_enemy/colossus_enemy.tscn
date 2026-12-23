@@ -49,5 +49,5 @@ z_index = 1
 [node name="SlamAudio" type="AudioStreamPlayer2D" parent="." index="11"]
 stream = ExtResource("4_slam")
 bus = &"sfx"
-volume_db = 0.0
+volume_db = -7.0
 max_distance = 500.0

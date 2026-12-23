@@ -22,7 +22,7 @@ func set_crypt_theme(enabled: bool) -> void:
 	$Timer.stop()
 	stop()
 	stream = crypt_track if enabled else normal_track
-	volume_db = -29.0 if enabled else normal_volume
+	volume_db = -22.0 if enabled else normal_volume
 	play()
 
 
