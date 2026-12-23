@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://scences/ui/start_menu.gd" id="1_menu"]
 [ext_resource type="Script" path="res://scences/ui/start_menu_art.gd" id="2_art"]
@@ -9,6 +9,7 @@
 [ext_resource type="Theme" path="res://resources/theme/relic_menu.tres" id="7_theme"]
 
 [ext_resource type="Script" path="res://scences/ui/upgrade_guide.gd" id="8_guide"]
+[ext_resource type="Script" path="res://scences/ui/enemy_bestiary.gd" id="9_bestiary"]
 
 [node name="StartMenu" type="Node2D"]
 script = ExtResource("1_menu")
@@ -40,30 +41,40 @@ layout_mode = 0
 focus_neighbor_top = NodePath("../QuitButton")
 focus_neighbor_bottom = NodePath("../UpgradesButton")
 offset_left = 41.0
-offset_top = 184.0
+offset_top = 177.0
 offset_right = 248.0
-offset_bottom = 226.0
+offset_bottom = 216.0
 theme_type_variation = &"RelicPrimary"
 text = "START GAME"
 
 [node name="UpgradesButton" parent="UILayer/MainControls" instance=ExtResource("6_button")]
 layout_mode = 0
 focus_neighbor_top = NodePath("../StartButton")
+focus_neighbor_bottom = NodePath("../BestiaryButton")
+offset_left = 41.0
+offset_top = 220.0
+offset_right = 248.0
+offset_bottom = 245.0
+text = "Upgrades"
+
+[node name="BestiaryButton" parent="UILayer/MainControls" instance=ExtResource("6_button")]
+layout_mode = 0
+focus_neighbor_top = NodePath("../UpgradesButton")
 focus_neighbor_bottom = NodePath("../SettingsButton")
 offset_left = 41.0
-offset_top = 231.0
+offset_top = 249.0
 offset_right = 248.0
-offset_bottom = 260.0
-text = "Upgrades"
+offset_bottom = 274.0
+text = "Bestiary"
 
 [node name="SettingsButton" parent="UILayer/MainControls" instance=ExtResource("6_button")]
 layout_mode = 0
-focus_neighbor_top = NodePath("../UpgradesButton")
+focus_neighbor_top = NodePath("../BestiaryButton")
 focus_neighbor_bottom = NodePath("../QuitButton")
 offset_left = 41.0
-offset_top = 264.0
+offset_top = 278.0
 offset_right = 248.0
-offset_bottom = 293.0
+offset_bottom = 303.0
 text = "Settings"
 
 [node name="QuitButton" parent="UILayer/MainControls" instance=ExtResource("6_button")]
@@ -71,9 +82,9 @@ layout_mode = 0
 focus_neighbor_top = NodePath("../SettingsButton")
 focus_neighbor_bottom = NodePath("../StartButton")
 offset_left = 41.0
-offset_top = 297.0
+offset_top = 307.0
 offset_right = 248.0
-offset_bottom = 326.0
+offset_bottom = 332.0
 text = "Quit"
 
 [node name="LevelControls" type="Control" parent="UILayer"]
@@ -158,3 +169,7 @@ text = "Back"
 [node name="UpgradeGuide" type="Node2D" parent="UILayer"]
 visible = false
 script = ExtResource("8_guide")
+
+[node name="Bestiary" type="Node2D" parent="UILayer"]
+visible = false
+script = ExtResource("9_bestiary")

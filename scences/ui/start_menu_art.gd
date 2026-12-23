@@ -31,10 +31,6 @@ func _draw():
 		for xx in [31, 257]:
 			diamond(xx, yy, 6, GOLD)
 			diamond(xx, yy, 3, TEAL)
-	var tagline_center := 465.0 + (viewport.x - 640.0) / 2.0
-	for i in 6:
-		box(tagline_center - 165 + i * 61, 330, 42, 1, Color("ffca6a90"))
-	centered_text("SURVIVE  ·  LEVEL UP  ·  ENDURE", tagline_center, 347, 15, IVORY, 3)
 	var version := str(ProjectSettings.get_setting("application/config/version", ""))
 	if not version.is_empty():
 		var label := "v" + version
@@ -60,7 +56,6 @@ func _draw():
 		centered_text("SURVIVAL", 144, 124, 49, GOLD, 6)
 		divider(144, 140, 92)
 		centered_text("SURVIVE THE HORDE", 144, 164, 18, IVORY)
-		button_back(41, 184, 207, 42, true)
-		button_back(41, 231, 207, 29)
-		button_back(41, 264, 207, 29)
-		button_back(41, 297, 207, 29)
+		button_back(41, 177, 207, 39, true)
+		for y in [220, 249, 278, 307]:
+			button_back(41, y, 207, 25)

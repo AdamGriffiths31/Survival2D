@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="Desert Survival"
-config/version="0.1.5"
+config/version="0.1.6"
 run/main_scene="res://scences/ui/start_menu.tscn"
 config/features=PackedStringArray("4.4", "Forward Plus")
 config/icon="res://assets/ui/desert_survival_icon.png"

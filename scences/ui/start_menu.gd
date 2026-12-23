@@ -2,7 +2,7 @@ extends Node2D
 ## Title screen: cropped arena scenery and decorative actors, with no live run.
 const FrameBudget = preload("res://scripts/interface_frame_budget.gd")
 const TouchMode = preload("res://scripts/touch_mode.gd")
-enum Page { HOME, LEVELS, SETTINGS, UPGRADES }
+enum Page { HOME, LEVELS, SETTINGS, UPGRADES, BESTIARY }
 const PLAYER = preload("res://scences/game_object/player/player.png")
 const BRUTE = preload("res://scences/game_object/brute_enemy/brute.svg")
 const WIZARD = preload("res://scences/game_object/wizard_enemy.png")
@@ -21,6 +21,8 @@ const VIAL = preload("res://scences/game_object/experience_vial/experience_vial.
 @onready var level_back_button = $UILayer/LevelControls/BackButton
 @onready var upgrade_guide = $UILayer/UpgradeGuide
 @onready var upgrades_button: Button = $UILayer/MainControls/UpgradesButton
+@onready var bestiary = $UILayer/Bestiary
+@onready var bestiary_button: Button = $UILayer/MainControls/BestiaryButton
 
 var settings_path := "user://desert_survival_settings.cfg"
 var actors: Array[Dictionary] = []
@@ -66,6 +68,8 @@ func layout_viewport() -> void:
 	art.queue_redraw()
 	upgrade_guide.position = extra
 	upgrade_guide.queue_redraw()
+	bestiary.position = extra
+	bestiary.queue_redraw()
 
 
 func build_backdrop():
@@ -127,6 +131,8 @@ func build_controls():
 	settings_button.pressed.connect(func(): show_settings(true))
 	upgrades_button.pressed.connect(func(): show_upgrade_guide(true))
 	upgrade_guide.closed.connect(func(): show_upgrade_guide(false))
+	bestiary_button.pressed.connect(func(): show_bestiary(true))
+	bestiary.closed.connect(func(): show_bestiary(false))
 	quit_button.pressed.connect(quit_game)
 	back_button.pressed.connect(func(): show_settings(false))
 	music_slider.value_changed.connect(func(value): change_volume("music", value))
@@ -137,14 +143,18 @@ func show_page(page: Page, focus: Control = null) -> void:
 	level_controls.visible = page == Page.LEVELS
 	settings_controls.visible = page == Page.SETTINGS
 	upgrade_guide.visible = page == Page.UPGRADES
-	art.visible = not upgrade_guide.visible
+	bestiary.visible = page == Page.BESTIARY
+	var gallery_open: bool = upgrade_guide.visible or bestiary.visible
+	art.visible = not gallery_open
 	art.levels_open = level_controls.visible
 	art.settings_open = settings_controls.visible
 	art.queue_redraw()
 	# Keep the guide crisp at window resolution; other pages retain pixel art.
-	menu_window.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS if upgrade_guide.visible else menu_scale_mode
+	menu_window.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS if gallery_open else menu_scale_mode
 	if upgrade_guide.visible:
 		upgrade_guide.begin_browsing()
+	elif bestiary.visible:
+		bestiary.begin_browsing()
 	elif focus != null:
 		focus.grab_focus()
 
@@ -164,11 +174,15 @@ func show_upgrade_guide(open: bool) -> void:
 	show_page(Page.UPGRADES if open else Page.HOME, upgrades_button)
 
 
+func show_bestiary(open: bool) -> void:
+	show_page(Page.BESTIARY if open else Page.HOME, bestiary_button)
+
+
 func _exit_tree():
 	FrameBudget.release()
 	if TouchMode.enabled():
 		get_tree().quit_on_go_back = previous_quit_on_back
-	if is_instance_valid(upgrade_guide) and upgrade_guide.visible and is_instance_valid(menu_window):
+	if is_instance_valid(menu_window) and ((is_instance_valid(upgrade_guide) and upgrade_guide.visible) or (is_instance_valid(bestiary) and bestiary.visible)):
 		menu_window.content_scale_mode = menu_scale_mode
 
 
@@ -187,6 +201,8 @@ func _unhandled_input(event):
 func return_to_home() -> bool:
 	if upgrade_guide.visible:
 		upgrade_guide.go_back()
+	elif bestiary.visible:
+		show_bestiary(false)
 	elif settings_controls.visible:
 		show_settings(false)
 	elif level_controls.visible:
