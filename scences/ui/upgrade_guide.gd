@@ -14,10 +14,11 @@ const PATHS = [
 	{"id": "axe", "name": "Axe", "icon": 1, "color": Color("f4ab70")},
 	{"id": "lightning", "name": "Lightning Staff", "icon": 0, "color": TEAL},
 	{"id": "ballista", "name": "Ballista", "icon": 2, "color": Color("a1c9f5")},
+	{"id": "obelisk", "name": "Sunstone Obelisk", "icon": 13, "color": Color("c3a3ea")},
 	{"id": "movement", "name": "Movement", "icon": 6, "color": Color("b9d57a")},
 ]
 const ATLAS = preload("res://assets/ui/desert_relics.png")
-const CARD_SIZE := Vector2(108, 151)
+const CARD_SIZE := Vector2(90, 151)
 const CARD_GAP := 8
 
 var selected := -1
@@ -43,7 +44,7 @@ func _ready():
 	add_child(gallery)
 	grid = GridContainer.new()
 	grid.name = "Cards"
-	grid.columns = 5
+	grid.columns = 6
 	grid.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	grid.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	grid.add_theme_constant_override("h_separation", CARD_GAP)
@@ -110,10 +111,10 @@ func draw_gallery_card(card: Button, path: Dictionary) -> void:
 	card.draw_texture_rect_region(ATLAS, icon, region)
 	card.draw_rect(icon, path.color, false, 1)
 	card.draw_line(Vector2(12, 99), Vector2(CARD_SIZE.x - 12, 99), path.color)
-	var labels: PackedStringArray = ["Lightning", "Staff"] if path.name == "Lightning Staff" else [path.name]
+	var labels: PackedStringArray = path.name.split(" ")
 	var baseline := 128.0 if labels.size() == 1 else 117.0
 	for label in labels:
-		card.draw_string(HEADING_FONT, Vector2(0, baseline), label, HORIZONTAL_ALIGNMENT_CENTER, CARD_SIZE.x, 15, IVORY)
+		card.draw_string(HEADING_FONT, Vector2(0, baseline), label, HORIZONTAL_ALIGNMENT_CENTER, CARD_SIZE.x, 13, IVORY)
 		baseline += 17
 
 

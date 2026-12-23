@@ -9,6 +9,9 @@ const LIGHTNING_OVERCHARGE := 1.75
 const BALLISTA_PIERCE_TARGETS := 3
 const BALLISTA_PIERCE_DAMAGE := 0.6
 const BALLISTA_REDEPLOY_TIME := 20.0
+const OBELISK_REDEPLOY_TIME := 20.0
+const OBELISK_SLOW := 0.4
+const OBELISK_DEEP_SLOW := 0.25
 const SWORD_CRESCENT_SCALE := 1.4
 const SWORD_DUELIST_DAMAGE := 1.5
 const SWORD_DUELIST_MIN_HEALTH := 20.0
@@ -27,6 +30,7 @@ const STATS = {
 	"ballista_damage": [10.0, 5.0],
 	"ballista_range": [150.0, 30.0],
 	"ballista_rate": [1.5, -0.2],
+	"obelisk_radius": [52.0, 10.0],
 }
 
 

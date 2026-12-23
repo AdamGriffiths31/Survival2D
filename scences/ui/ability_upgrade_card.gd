@@ -35,6 +35,10 @@ const CARDS = {
 	"ballista_rate": [12, BLUE, "BALLISTA", "Faster reload"],
 	"ballista_pierce": [10, BLUE, "PIERCE", "Bolts pierce foes", "Locks Mobile Mount."],
 	"ballista_mobile": [11, BLUE, "MOBILE", "Relocatable turret", "Locks Piercing Bolts."],
+	"obelisk": [13, Color("65507d"), "CONTROL", "Slows nearby foes", "Press E to place."],
+	"obelisk_radius": [14, Color("65507d"), "OBELISK", "Larger slow field"],
+	"obelisk_deep": [15, Color("65507d"), "DEEP", "Stronger slow", "Locks Roaming Relic."],
+	"obelisk_roaming": [13, Color("65507d"), "ROAMING", "Relocatable relic", "Locks Deep Sands."],
 }
 
 
@@ -78,8 +82,11 @@ static func effect_for(id: String) -> String:
 
 
 static func note_for(id: String) -> String:
-	if id == "ballista" and TouchMode.enabled():
-		return "Tap Ballista to place."
+	if TouchMode.enabled():
+		if id == "ballista":
+			return "Tap Ballista to place."
+		if id == "obelisk":
+			return "Tap Obelisk to place."
 	var info: Array = CARDS.get(id, [])
 	return info[4] if info.size() > 4 else ""
 
