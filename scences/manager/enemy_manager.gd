@@ -4,6 +4,8 @@ signal horde_started(count: int)
 
 const Pacing = preload("res://scripts/horde_pacing.gd")
 const CryptPacing = preload("res://scripts/royal_crypt_pacing.gd")
+const CanyonPacing = preload("res://scripts/ember_canyon_pacing.gd")
+const Stats = preload("res://scripts/combat_stats.gd")
 const COLOSSUS = preload("res://scences/game_object/colossus_enemy/colossus_enemy.tscn")
 const PHARAOH = preload("res://scences/game_object/pharaoh_enemy/pharaoh_enemy.tscn")
 const WRAITH = preload("res://scences/game_object/wraith_enemy/wraith_enemy.tscn")
@@ -34,10 +36,17 @@ var horde_arrivals := 0
 var recycled_count := 0
 var spawning_stopped := false
 var boss_spawned := false
+var final_horde_size := 0
+var final_horde_started := false
+var final_horde_remaining := 0
+var final_horde_spawned := 0
+var final_horde_active := false
+var final_horde_next := 0.0
 var wraith_rng := RandomNumberGenerator.new()
 var wraith_spawn_at := 0.0
 var player_target: CharacterBody2D
 var crypt: RoyalCryptArena
+var bounded_arena: BoundedArena
 var pacing = Pacing
 
 
@@ -52,8 +61,18 @@ func _ready() -> void:
 
 func configure_crypt(arena: RoyalCryptArena) -> void:
 	crypt = arena
-	pacing = CryptPacing
-	var interval: Vector2 = CryptPacing.WRAITH_FIRST_RANGE
+	configure_bounded(arena, CryptPacing)
+
+
+func configure_canyon(arena: EmberCanyonArena) -> void:
+	configure_bounded(arena, CanyonPacing)
+	final_horde_size = CanyonPacing.FINAL_WAVE_SIZE
+
+
+func configure_bounded(arena: BoundedArena, profile) -> void:
+	bounded_arena = arena
+	pacing = profile
+	var interval: Vector2 = pacing.WRAITH_FIRST_RANGE
 	wraith_spawn_at = wraith_rng.randf_range(interval.x, interval.y)
 
 
@@ -66,19 +85,20 @@ func get_player() -> CharacterBody2D:
 func stop_spawning():
 	spawning_stopped = true
 	wave_pending = 0
+	final_horde_active = false
 	timer.stop()
-	if is_instance_valid(crypt):
-		crypt.clear_warning()
+	if is_instance_valid(bounded_arena):
+		bounded_arena.clear_warning()
 
 
 func spawn_boss() -> CharacterBody2D:
 	# This is the single exception to the ordinary spawn cutoff.
-	if not spawning_stopped or boss_spawned:
+	if not spawning_stopped or boss_spawned or final_horde_size > 0:
 		return null
 	var player := get_player()
 	if player == null:
 		return null
-	var spot = crypt.pick_boss_spawn(player) if is_instance_valid(crypt) else find_boss_position(player)
+	var spot = bounded_arena.pick_boss_spawn(player) if is_instance_valid(bounded_arena) else find_boss_position(player)
 	if spot == null:
 		return null
 	var boss_scene := PHARAOH if is_instance_valid(crypt) else COLOSSUS
@@ -87,8 +107,8 @@ func spawn_boss() -> CharacterBody2D:
 	boss.position = layer.to_local(spot)
 	layer.add_child(boss)
 	boss_spawned = true
-	if is_instance_valid(crypt):
-		crypt.record_arrival(boss)
+	if is_instance_valid(bounded_arena):
+		bounded_arena.record_arrival(boss)
 	return boss
 
 
@@ -120,6 +140,8 @@ func find_boss_position(player: Node2D):
 
 func _process(_delta: float) -> void:
 	if spawning_stopped:
+		if final_horde_active:
+			process_final_horde()
 		return
 	var player := get_player()
 	if player == null or arena_time_manager.timer.is_stopped():
@@ -139,9 +161,9 @@ func _process(_delta: float) -> void:
 		wave_member_index = 0
 		wave_index += 1
 		wave_spawn_at = elapsed
-		if is_instance_valid(crypt):
-			crypt.warn_horde(elapsed)
-			wave_spawn_at += CryptPacing.WAVE_WARNING_DELAY
+		if is_instance_valid(bounded_arena):
+			bounded_arena.warn_horde(elapsed)
+			wave_spawn_at += pacing.WAVE_WARNING_DELAY
 		wave_heading = last_heading
 		horde_started.emit(wave_pending)
 
@@ -162,9 +184,9 @@ func _process(_delta: float) -> void:
 	# A blocked door consumes its scheduled attempt, so crowds never pile up in a queue.
 	wave_pending -= group_size
 	var group_interval: float = pacing.WAVE_GROUP_INTERVAL
-	if is_instance_valid(crypt) and crypt.wave_doors.size() == 2:
+	if is_instance_valid(bounded_arena) and bounded_arena.wave_doors.size() == 2:
 		# Two doorways need a little longer to release each group without crowding.
-		group_interval = CryptPacing.TWO_DOOR_GROUP_INTERVAL
+		group_interval = pacing.TWO_DOOR_GROUP_INTERVAL
 	wave_spawn_at = elapsed + group_interval
 
 
@@ -173,8 +195,8 @@ func try_spawn_wraith(player: Node2D, elapsed: float):
 		return
 	var enemies = living_enemies()
 	var heading = last_heading.rotated(wraith_rng.randf_range(-PI, PI))
-	var spot = crypt.pick_spawn(player, enemies, elapsed, false, 0) if is_instance_valid(crypt) else pick_edge_position(player, heading, enemies)
-	if spot == null and not is_instance_valid(crypt):
+	var spot = bounded_arena.pick_spawn(player, enemies, elapsed, false, 0) if is_instance_valid(bounded_arena) else pick_edge_position(player, heading, enemies)
+	if spot == null and not is_instance_valid(bounded_arena):
 		spot = get_spawn_position(player, enemies)
 	if spot == null:
 		wraith_spawn_at = elapsed + 1.0
@@ -184,19 +206,19 @@ func try_spawn_wraith(player: Node2D, elapsed: float):
 	wraith.position = layer.to_local(spot)
 	wraith_spawn_at = INF
 	layer.add_child(wraith)
-	if is_instance_valid(crypt):
-		crypt.record_arrival(wraith)
+	if is_instance_valid(bounded_arena):
+		bounded_arena.record_arrival(wraith)
 	wraith.health_component.died.connect(schedule_next_wraith)
 
 
 func schedule_next_wraith():
-	var interval := CryptPacing.WRAITH_REPEAT_RANGE if is_instance_valid(crypt) else Vector2(18.0, 30.0)
+	var interval: Vector2 = pacing.WRAITH_REPEAT_RANGE if is_instance_valid(bounded_arena) else Vector2(18.0, 30.0)
 	wraith_spawn_at = arena_time_manager.get_time_elapsed() + wraith_rng.randf_range(interval.x, interval.y)
 
 
-func get_spawn_weights(elapsed: float, wizard_alive: int, brute_alive: int) -> Vector3i:
-	if is_instance_valid(crypt):
-		return CryptPacing.enemy_weights(elapsed, wizard_alive, brute_alive)
+func get_spawn_weights(elapsed: float, wizard_alive: int, brute_alive: int, horde := false) -> Vector3i:
+	if is_instance_valid(bounded_arena):
+		return pacing.enemy_weights(elapsed, wizard_alive, brute_alive, horde)
 	# Basic / wizard / brute, with progressively tougher mixes.
 	var weights := Vector3i(100, 0, 0)
 	if elapsed >= 225:
@@ -286,7 +308,7 @@ func on_timer_timeout() -> void:
 	var elapsed: float = arena_time_manager.get_time_elapsed()
 	var enemies = living_enemies()
 	var counts = screen_counts(player, enemies)
-	var pressure: int = enemies.size() if is_instance_valid(crypt) else counts.x
+	var pressure: int = enemies.size() if is_instance_valid(bounded_arena) else counts.x
 	var interval: float = pacing.spawn_interval(elapsed, pressure, counts.y)
 	timer.start(interval)
 
@@ -376,28 +398,74 @@ func try_recycle(player: Node2D, enemies: Array[Node], direction: Vector2, leave
 	candidate.global_position = spot
 	candidate.velocity = Vector2.ZERO
 	candidate.velocity_component.velocity = Vector2.ZERO
+	candidate.velocity_component.invalidate_route()
 	recycled_count += 1
 	return true
 
 
-func spawn_or_recycle(player: Node2D, elapsed: float, flank: bool, direction: Vector2, enemies: Array[Node], leave_rear_open: bool = false) -> bool:
+func start_final_horde() -> void:
+	# Called only once, after the ordinary timer has finished.
+	if not spawning_stopped or final_horde_started or final_horde_size <= 0 or not is_instance_valid(bounded_arena):
+		return
+	final_horde_started = true
+	final_horde_active = true
+	final_horde_remaining = final_horde_size
+	final_horde_spawned = 0
+	final_horde_next = arena_time_manager.get_time_elapsed() + CanyonPacing.WAVE_WARNING_DELAY
+	bounded_arena.warn_final_horde()
+	horde_started.emit(final_horde_size)
+
+
+func final_horde_complete() -> bool:
+	return final_horde_started and final_horde_remaining == 0
+
+
+func process_final_horde() -> void:
+	var elapsed: float = arena_time_manager.get_time_elapsed()
+	if elapsed < final_horde_next:
+		return
+	var player := get_player()
+	if not is_instance_valid(player):
+		return
+	var enemies := living_enemies()
+	var available := maxi(0, CanyonPacing.FINAL_WAVE_LIVE_CAP - enemies.size())
+	var group := mini(mini(CanyonPacing.FINAL_WAVE_GROUP_SIZE, final_horde_remaining), available)
+	for i in group:
+		var spot = bounded_arena.pick_spawn(player, enemies, elapsed, true, final_horde_spawned)
+		if spot == null:
+			break
+		spawn_enemy_at(spot, elapsed, enemies, true)
+		final_horde_remaining -= 1
+		final_horde_spawned += 1
+	# Unlike ordinary waves, a blocked entrance does not consume the finite finale quota.
+	final_horde_next = elapsed + CanyonPacing.FINAL_WAVE_GROUP_INTERVAL
+	if final_horde_remaining == 0:
+		final_horde_active = false
+		bounded_arena.clear_warning()
+
+
+func spawn_or_recycle(player: Node2D, elapsed: float, flank: bool, direction: Vector2, enemies: Array[Node], horde: bool = false) -> bool:
 	if spawning_stopped or elapsed >= arena_time_manager.timer.wait_time:
 		return false
-	if (is_instance_valid(crypt) or elapsed >= 30.0) and enemies.size() >= pacing.population_cap(elapsed):
+	if (is_instance_valid(bounded_arena) or elapsed >= 30.0) and enemies.size() >= pacing.population_cap(elapsed):
 		# If there is no eligible off-screen enemy, wait instead of adding to the backlog.
-		# Indoor crowds stay physically present; never teleport them to another door.
-		return false if is_instance_valid(crypt) else try_recycle(player, enemies, direction, leave_rear_open)
+		# Bounded-arena crowds stay physically present; never teleport them to another door.
+		return false if is_instance_valid(bounded_arena) else try_recycle(player, enemies, direction, horde)
 
 	var spot = null
-	if is_instance_valid(crypt):
-		spot = crypt.pick_spawn(player, enemies, elapsed, leave_rear_open, wave_member_index)
+	if is_instance_valid(bounded_arena):
+		spot = bounded_arena.pick_spawn(player, enemies, elapsed, horde, wave_member_index)
 	else:
-		spot = pick_edge_position(player, direction, enemies, leave_rear_open) if flank else null
+		spot = pick_edge_position(player, direction, enemies, horde) if flank else null
 		if spot == null:
-			spot = get_spawn_position(player, enemies, leave_rear_open)
+			spot = get_spawn_position(player, enemies, horde)
 	if spot == null:
 		return false
+	spawn_enemy_at(spot, elapsed, enemies, horde)
+	return true
 
+
+func spawn_enemy_at(spot: Vector2, elapsed: float, enemies: Array[Node], horde: bool) -> void:
 	var tough = tough_counts(enemies)
 	var mummy_weight := 0
 	if is_instance_valid(crypt):
@@ -406,13 +474,16 @@ func spawn_or_recycle(player: Node2D, elapsed: float, flank: bool, direction: Ve
 			if enemy.scene_file_path == MUMMY.resource_path:
 				mummy_alive += 1
 		mummy_weight = CryptPacing.mummy_weight(elapsed, mummy_alive)
-	update_enemy_table(get_spawn_weights(elapsed, tough.x, tough.y), mummy_weight)
+	update_enemy_table(get_spawn_weights(elapsed, tough.x, tough.y, horde), mummy_weight)
 	var enemy_scene = enemy_table.pick_item()
 	var enemy = enemy_scene.instantiate() as Node2D
+	var speed_index := [basic_enemy_scene, wizard_enemy_scene, brute_enemy_scene].find(enemy_scene)
+	if speed_index >= 0:
+		var movement := enemy.get_node("VelocityComponent") as VelocityComponent
+		movement.max_speed = Stats.enemy_speed(movement.max_speed, speed_index, elapsed, arena_time_manager.timer.wait_time)
 	var layer = get_tree().get_first_node_in_group("entities_layer") as Node2D
 	enemy.position = layer.to_local(spot)
 	layer.add_child(enemy)
 	enemies.append(enemy)
-	if is_instance_valid(crypt):
-		crypt.record_arrival(enemy)
-	return true
+	if is_instance_valid(bounded_arena):
+		bounded_arena.record_arrival(enemy)

@@ -6,6 +6,7 @@ signal transition_failed(path: String, error: Error)
 const TouchMode = preload("res://scripts/touch_mode.gd")
 const MENU := "res://scences/ui/start_menu.tscn"
 const SUN_COURT := "res://scences/main/main.tscn"
+const EMBER_CANYON := "res://scences/main/ember_canyon_main.tscn"
 const ROYAL_CRYPT := "res://scences/main/royal_crypt_main.tscn"
 
 var loading_path := ""
