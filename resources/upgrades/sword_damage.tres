@@ -7,4 +7,4 @@ script = ExtResource("1_04we8")
 id = "sword_damage"
 max_quantity = 0
 name = "Sword Damage"
-description = "Increases damage by 15%"
+description = "Raises damage to 10, then by 0.75"

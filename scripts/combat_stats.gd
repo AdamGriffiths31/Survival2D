@@ -12,8 +12,11 @@ const BALLISTA_REDEPLOY_TIME := 20.0
 const SWORD_CRESCENT_SCALE := 1.4
 const SWORD_DUELIST_DAMAGE := 1.5
 const SWORD_DUELIST_MIN_HEALTH := 20.0
+const SWORD_DAMAGE_BASE := 5.0
+const SWORD_DAMAGE_FIRST := 10.0
+const SWORD_DAMAGE_STEP := 0.75
 const STATS = {
-	"sword_damage": [5.0, 0.75],
+	"sword_damage": [SWORD_DAMAGE_BASE, SWORD_DAMAGE_STEP],
 	"sword_rate": [1.5, -0.15],
 	"axe_damage": [10.0, 1.0],
 	"axe_size": [1.0, 0.2],
@@ -32,6 +35,11 @@ static func rank(upgrades: Dictionary, id: String) -> int:
 
 
 static func value(id: String, level: int = 0) -> float:
+	if id == "sword_damage":
+		# Rank 1 reaches 10 so a rat dies in one hit. Later ranks keep the old +0.75 step.
+		if level <= 0:
+			return SWORD_DAMAGE_BASE
+		return SWORD_DAMAGE_FIRST + SWORD_DAMAGE_STEP * (level - 1)
 	var rule: Array = STATS[id]
 	var result = rule[0] + rule[1] * level
 	# A zero-length Timer is invalid at the final Sword Quickness rank.

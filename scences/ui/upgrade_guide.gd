@@ -65,7 +65,9 @@ func detail(upgrade: AbilityUpgrade) -> String:
 	var id = upgrade.id
 	var rank = upgrade.max_quantity
 	match id:
-		"sword_damage", "axe_damage":
+		"sword_damage":
+			return "Rank 1: %d damage. Later ranks: +%.2f damage" % [Stats.value(id, 1), Stats.SWORD_DAMAGE_STEP]
+		"axe_damage":
 			return "+%.2f damage per rank (+%d%% of base)" % [Stats.value(id, 1) - Stats.value(id), Stats.damage_bonus(id)]
 		"sword_rate":
 			return "-0.15s per rank  |  %.2fs to %.2fs cooldown" % [Stats.value(id, 1), Stats.value(id, rank)]
@@ -147,7 +149,7 @@ func compact_row(upgrade: AbilityUpgrade, y: int, color: Color):
 		"ballista_range":
 			stats = "+30px/rank | %d to %d px" % [Stats.value(id, 1), Stats.value(id, rank)]
 		"sword_damage":
-			stats = "+%.2f DMG/rank" % (Stats.value(id, 1) - Stats.value(id))
+			stats = "rank 1: %d DMG, then +%.2f" % [Stats.value(id, 1), Stats.SWORD_DAMAGE_STEP]
 		"sword_rate":
 			stats = "-0.15s/rank | %.2fs to %.2fs" % [Stats.value(id, 1), Stats.value(id, rank)]
 	text_at(stats, 237, y + 20, 14, DETAIL_COLOR, STAT_FONT)
