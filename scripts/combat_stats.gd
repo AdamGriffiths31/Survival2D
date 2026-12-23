@@ -14,7 +14,7 @@ const SWORD_DUELIST_DAMAGE := 1.5
 const SWORD_DUELIST_MIN_HEALTH := 20.0
 const SWORD_DAMAGE_BASE := 5.0
 const SWORD_DAMAGE_FIRST := 10.0
-const SWORD_DAMAGE_STEP := 0.75
+const SWORD_DAMAGE_STEP := 6.0
 const STATS = {
 	"sword_damage": [SWORD_DAMAGE_BASE, SWORD_DAMAGE_STEP],
 	"sword_rate": [1.5, -0.15],
@@ -36,7 +36,7 @@ static func rank(upgrades: Dictionary, id: String) -> int:
 
 static func value(id: String, level: int = 0) -> float:
 	if id == "sword_damage":
-		# Rank 1 reaches 10 so a rat dies in one hit. Later ranks keep the old +0.75 step.
+		# Rank 1 reaches 10 so a rat dies in one hit. Later ranks add 6 flat damage.
 		if level <= 0:
 			return SWORD_DAMAGE_BASE
 		return SWORD_DAMAGE_FIRST + SWORD_DAMAGE_STEP * (level - 1)
