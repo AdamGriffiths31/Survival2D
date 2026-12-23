@@ -9,6 +9,7 @@ var urgency := 0.0
 
 func _ready():
 	hud.draw.connect(draw_timer)
+	get_viewport().size_changed.connect(hud.queue_redraw)
 
 
 func _process(_delta):

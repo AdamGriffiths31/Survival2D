@@ -20,40 +20,10 @@ This project showcases gameplay programming, character progression systems, and 
 - [Godot Engine](https://godotengine.org/) (Game development)
 - GDScript (Programming)
 
-## Screenshots
+## Gameplay
 
-### Desert Survival start menu
+![Desert Survival title screen](images/readme/start-menu.png)
 
-![Desert Survival title screen with Start Game, Upgrades, Settings and Quit](images/readme/start-menu.png)
+A 45-second showcase of both arenas, weapon upgrades, bosses and experimental touch controls.
 
-### In-game upgrade guide
-
-![The Axe upgrade guide shows the exclusive Great Axe and Twin Axes specializations, shared Axe Damage, rank limits and combat stats](images/readme/upgrade-guide.png)
-
-### Lightning Staff at Sun Court
-
-![The Relic Guard chains lightning through a group of Rats, Wizards and Brutes at the Sun Court](images/readme/sun-court.png)
-
-### Desert Relics level-up cards
-
-![Level-up cards offering the Lightning Staff or the exclusive Twin Axes specialization](images/readme/level-up.png)
-
-### Ballista in the final minute
-
-![The Relic Guard stands beside a deployed Ballista amid the final-minute horde](images/readme/ballista.png)
-
-### Sandstone Colossus finale
-
-![The Sandstone Colossus charges its ground slam as the Relic Guard battles the remaining horde after five minutes](images/readme/sandstone-colossus.png)
-
-### Desert arena
-
-![Arena overview showing the oasis, Sun Court, caravan and sandworm fossil](images/readme/desert-arena.png)
-
-### Royal Crypt
-
-![The player fights in the four-door burial chamber, with a standing mummy and a vulnerable bandage pile](images/readme/royal-crypt.png)
-
-### Pharaoh's Revenant
-
-![The Pharaoh marks dangerous ground sigils during the finale of the ten-minute Royal Crypt](images/readme/royal-crypt-pharaoh.png)
+https://github.com/user-attachments/assets/09ccf8d6-8491-486b-a692-93da8d72f5b1

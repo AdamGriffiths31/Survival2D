@@ -3,6 +3,7 @@ extends "res://scences/ui/relic_hud.gd"
 
 signal closed
 
+const TouchMode = preload("res://scripts/touch_mode.gd")
 const Catalog = preload("res://scripts/upgrade_catalog.gd")
 const Stats = preload("res://scripts/combat_stats.gd")
 const BUTTON = preload("res://scences/ui/sound_button.tscn")
@@ -121,7 +122,7 @@ func specialization_lines(upgrade: AbilityUpgrade) -> Array[String]:
 		"ballista_pierce":
 			return ["Up to %d targets per bolt" % Stats.BALLISTA_PIERCE_TARGETS, "Later hits: %d%% damage." % roundi(Stats.BALLISTA_PIERCE_DAMAGE * 100)]
 		"ballista_mobile":
-			return ["Redeploy every %ds" % Stats.BALLISTA_REDEPLOY_TIME, "Press Q, then choose a spot."]
+			return ["Redeploy every %ds" % Stats.BALLISTA_REDEPLOY_TIME, "Tap Ballista, choose a spot." if TouchMode.enabled() else "Press Q, then choose a spot."]
 		"sword_crescent":
 			return ["+%d%% strike size" % roundi(100 * (Stats.SWORD_CRESCENT_SCALE - 1.0)), "Larger swipe and hitbox."]
 		"sword_duelist":
@@ -166,7 +167,8 @@ func footer(message: String):
 
 
 func _draw():
-	box(0, 0, 640, 360, Color("1a1324dc"))
+	var viewport := get_viewport_rect().size
+	box(-position.x, -position.y, viewport.x, viewport.y, Color("1a1324dc"))
 	plate(10, 8, 620, 344)
 	text_at("UPGRADE GUIDE", 24, 39, 27, GOLD, FONT)
 	text_at("Choose a weapon to explore its upgrade path.", 24, 55, 14, IVORY)
@@ -201,7 +203,7 @@ func _draw():
 		3:
 			title = Catalog.BALLISTA.name
 			status = "UNLOCK FIRST"
-			summary = "%d damage  |  %.1fs reload  |  Q then click to place" % [Stats.value("ballista_damage"), Stats.value("ballista_rate")]
+			summary = "%d damage  |  %.1fs reload  |  %s" % [Stats.value("ballista_damage"), Stats.value("ballista_rate"), "Tap Ballista to place" if TouchMode.enabled() else "Q then click to place"]
 			upgrades = Catalog.FOLLOWUPS["ballista"]
 		4:
 			title = "Player"

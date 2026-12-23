@@ -1,10 +1,13 @@
 extends Node
 
+const TouchMode = preload("res://scripts/touch_mode.gd")
+const TouchControls = preload("res://scences/ui/touch_controls.gd")
 const CryptPacing = preload("res://scripts/royal_crypt_pacing.gd")
 
 @export var end_screen_scene: PackedScene
 var crypt: RoyalCryptArena
 
+var touch_controls: CanvasLayer
 var run_finished := false
 var clearance_active := false
 var boss: CharacterBody2D
@@ -21,6 +24,10 @@ func _ready():
 		configure_sun_court_camera()
 	$%Player.health_component.died.connect(on_player_died)
 	$ArenaTimeManager.time_expired.connect(begin_clearance)
+	if TouchMode.enabled():
+		touch_controls = TouchControls.new()
+		touch_controls.name = "TouchControls"
+		add_child(touch_controls)
 
 
 func configure_sun_court_camera() -> void:
@@ -65,6 +72,15 @@ func configure_crypt() -> void:
 	camera.limit_bottom = int(crypt.BOUNDS.end.y)
 	camera.global_position = $%Player.global_position
 	camera.reset_smoothing()
+	get_viewport().size_changed.connect(fit_crypt_camera)
+	fit_crypt_camera()
+
+
+func fit_crypt_camera() -> void:
+	var viewport := get_viewport().get_visible_rect().size
+	var bounds := crypt.BOUNDS.size
+	var fit := maxf(1.0, maxf(viewport.x / bounds.x, viewport.y / bounds.y))
+	$GameCamera.zoom = Vector2.ONE * fit
 
 
 func begin_clearance():

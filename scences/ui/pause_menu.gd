@@ -14,6 +14,15 @@ func _ready() -> void:
 	visible = false
 	resume_button.pressed.connect(close_pause)
 	menu_button.pressed.connect(quit_to_menu)
+	get_viewport().size_changed.connect(layout_viewport)
+	layout_viewport()
+
+
+func layout_viewport() -> void:
+	var offset := (get_viewport().get_visible_rect().size.y - 360.0) / 2.0
+	$Panel.position.y = 45.0 + offset
+	$Art.position.y = offset
+	$Art.queue_redraw()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -21,6 +30,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	var main := get_tree().current_scene
 	if main != null and main.get("run_finished"):
+		return
+	var touch = main.get("touch_controls") if main != null else null
+	if is_instance_valid(touch) and is_instance_valid(touch.placement):
+		touch.cancel_placement()
+		get_viewport().set_input_as_handled()
 		return
 	if open:
 		close_pause()
@@ -76,6 +90,12 @@ func _restore_focus() -> void:
 			card.grab_focus()
 			return
 	get_viewport().gui_release_focus()
+
+
+func _exit_tree() -> void:
+	if open:
+		open = false
+		FrameBudget.release()
 
 
 func quit_to_menu() -> void:

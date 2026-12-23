@@ -3,6 +3,7 @@ extends Node
 
 signal transition_failed(path: String, error: Error)
 
+const TouchMode = preload("res://scripts/touch_mode.gd")
 const MENU := "res://scences/ui/start_menu.tscn"
 const SUN_COURT := "res://scences/main/main.tscn"
 const ROYAL_CRYPT := "res://scences/main/royal_crypt_main.tscn"
@@ -15,6 +16,8 @@ var current_resource: PackedScene
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	if TouchMode.enabled():
+		get_tree().root.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND
 	set_process(false)
 
 

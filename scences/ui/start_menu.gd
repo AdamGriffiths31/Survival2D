@@ -1,6 +1,7 @@
 extends Node2D
 ## Title screen: cropped arena scenery and decorative actors, with no live run.
 const FrameBudget = preload("res://scripts/interface_frame_budget.gd")
+const TouchMode = preload("res://scripts/touch_mode.gd")
 enum Page { HOME, LEVELS, SETTINGS, UPGRADES }
 const PLAYER = preload("res://scences/game_object/player/player.png")
 const BRUTE = preload("res://scences/game_object/brute_enemy/brute.svg")
@@ -25,6 +26,7 @@ var settings_path := "user://desert_survival_settings.cfg"
 var actors: Array[Dictionary] = []
 var elapsed := 0.0
 var selected_stage: Button
+var previous_quit_on_back := true
 @onready var start_button: Button = $UILayer/MainControls/StartButton
 @onready var settings_button: Button = $UILayer/MainControls/SettingsButton
 @onready var quit_button: Button = $UILayer/MainControls/QuitButton
@@ -38,11 +40,33 @@ func _ready():
 	MusicPlayer.set_crypt_theme(false)
 	FrameBudget.acquire()
 	menu_window.min_size = menu_window.content_scale_size
+	previous_quit_on_back = get_tree().quit_on_go_back
+	if TouchMode.enabled():
+		get_tree().quit_on_go_back = false
 	build_backdrop()
 	build_controls()
+	get_viewport().size_changed.connect(layout_viewport)
+	layout_viewport()
 	load_settings()
 	SceneRouter.transition_failed.connect(on_stage_load_failed)
 	show_page(Page.HOME, start_button)
+
+func layout_viewport() -> void:
+	var viewport := get_viewport_rect().size
+	var base := Vector2(640, 360)
+	var extra := (viewport - base) / 2.0
+	# The title screen's decorative scene is cropped to the original 16:9
+	# composition. Scale it uniformly to cover wider/taller canvas areas.
+	var backdrop_scale := maxf(viewport.x / base.x, viewport.y / base.y)
+	world.scale = Vector2.ONE * backdrop_scale
+	world.position = viewport / 2.0 + Vector2(-40, 0) * backdrop_scale
+	for controls in [main_controls, level_controls, settings_controls]:
+		controls.position.y = extra.y
+	art.position.y = extra.y
+	art.queue_redraw()
+	upgrade_guide.position = extra
+	upgrade_guide.queue_redraw()
+
 
 func build_backdrop():
 	# Static arena scenes are already instanced in the menu; actors are cosmetic.
@@ -142,13 +166,25 @@ func show_upgrade_guide(open: bool) -> void:
 
 func _exit_tree():
 	FrameBudget.release()
+	if TouchMode.enabled():
+		get_tree().quit_on_go_back = previous_quit_on_back
 	if is_instance_valid(upgrade_guide) and upgrade_guide.visible and is_instance_valid(menu_window):
 		menu_window.content_scale_mode = menu_scale_mode
 
 
-func _unhandled_input(event):
-	if SceneRouter.is_busy() or not event.is_action_pressed("ui_cancel"):
+func _notification(what: int) -> void:
+	if what != NOTIFICATION_WM_GO_BACK_REQUEST or not TouchMode.enabled() or not is_node_ready():
 		return
+	if not SceneRouter.is_busy() and not return_to_home():
+		quit_game()
+
+
+func _unhandled_input(event):
+	if not SceneRouter.is_busy() and event.is_action_pressed("ui_cancel") and return_to_home():
+		get_viewport().set_input_as_handled()
+
+
+func return_to_home() -> bool:
 	if upgrade_guide.visible:
 		show_upgrade_guide(false)
 	elif settings_controls.visible:
@@ -156,8 +192,8 @@ func _unhandled_input(event):
 	elif level_controls.visible:
 		show_levels(false)
 	else:
-		return
-	get_viewport().set_input_as_handled()
+		return false
+	return true
 
 func bus_percent(bus_name: String) -> int:
 	var bus = AudioServer.get_bus_index(bus_name)

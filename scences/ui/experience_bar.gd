@@ -13,6 +13,7 @@ var shimmer := 0.0
 
 func _ready():
 	hud.draw.connect(draw_experience)
+	get_viewport().size_changed.connect(hud.queue_redraw)
 	experience_manager.experience_updated.connect(on_experience_updated)
 	experience_manager.level_up.connect(on_level_up)
 	on_experience_updated(experience_manager.current_experience, experience_manager.target_experience)

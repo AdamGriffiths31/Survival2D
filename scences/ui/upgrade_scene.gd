@@ -14,6 +14,7 @@ func _ready():
 	get_tree().paused = true
 	get_tree().call_group("gameplay_hud", "hide")
 	$ColorRect.draw.connect(draw_header)
+	get_viewport().size_changed.connect($ColorRect.queue_redraw)
 
 func _exit_tree() -> void:
 	FrameBudget.release()
@@ -21,16 +22,17 @@ func _exit_tree() -> void:
 
 func draw_header():
 	var gold = Color("ffca6a")
+	var center := floori($ColorRect.size.x / 2.0)
 	# Back the title with an opaque plaque.
 	for i in 7:
-		$ColorRect.draw_rect(Rect2(257 + i, 18 - i, 126 - i * 2, 30 + 2 * i), Color("302035"))
-	$ColorRect.draw_rect(Rect2(273, 12, 94, 2), gold)
+		$ColorRect.draw_rect(Rect2(center - 63 + i, 18 - i, 126 - i * 2, 30 + 2 * i), Color("302035"))
+	$ColorRect.draw_rect(Rect2(center - 47, 12, 94, 2), gold)
 	for side in [-1, 1]:
-		var x = 320 + side * 106
+		var x = center + side * 106
 		$ColorRect.draw_rect(Rect2(x - 30, 39, 60, 2), gold)
 		for i in range(-4, 5):
 			var width = 9 - 2 * absi(i)
-			$ColorRect.draw_rect(Rect2(320 + side * 70 - width / 2, 40 + i, width, 1), gold)
+			$ColorRect.draw_rect(Rect2(center + side * 70 - width / 2, 40 + i, width, 1), gold)
 
 func set_ability_upgrades(upgrades: Array[AbilityUpgrade], current: Dictionary = {}):
 	if upgrades.all(func(upgrade): return upgrade is Ability):
