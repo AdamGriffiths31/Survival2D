@@ -10,6 +10,7 @@ const Stats = preload("res://scripts/combat_stats.gd")
 @onready var velocity_component = $VelocityComponent
 
 
+var touch_movement := Vector2.ZERO
 var touching_enemies: Array[Node2D] = []
 
 
@@ -34,6 +35,8 @@ func _physics_process(delta: float) -> void:
 		visuals.scale.x = signf(velocity.x)
 
 func get_movement_vector() -> Vector2:
+	if touch_movement != Vector2.ZERO:
+		return touch_movement
 	return Vector2(Input.get_axis("move_left", "move_right"), Input.get_axis("move_up", "move_down"))
 
 func check_deal_damage():

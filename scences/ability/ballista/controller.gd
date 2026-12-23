@@ -1,10 +1,12 @@
 extends Node2D
 
+const TouchMode = preload("res://scripts/touch_mode.gd")
 const Stats = preload("res://scripts/combat_stats.gd")
 const Turret = preload("res://scences/ability/ballista/ballista.gd")
 
 const FOOTPRINT = 13.0
 
+var touch_mode := TouchMode.enabled()
 var turret: Turret
 var upgrades := {}
 var aiming := false
@@ -17,6 +19,7 @@ var footprint := CircleShape2D.new()
 func _ready():
 	GameEvents.ability_upgrade_added.connect(on_upgrade)
 	footprint.radius = FOOTPRINT
+	status.visible = not touch_mode
 	preview.preview = true
 	preview.modulate.a = 0.78
 	preview.visible = false
@@ -43,6 +46,8 @@ func can_redeploy() -> bool:
 
 func _process(delta):
 	redeploy_remaining = maxf(0.0, redeploy_remaining - delta)
+	if touch_mode:
+		return
 	if aiming:
 		preview.global_position = get_global_mouse_position()
 		preview.valid = can_place(preview.global_position)
@@ -60,6 +65,8 @@ func _process(delta):
 
 
 func _unhandled_input(event):
+	if touch_mode:
+		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.physical_keycode == KEY_Q and (not turret or can_redeploy()):
 			set_aiming(not aiming)

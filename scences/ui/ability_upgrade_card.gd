@@ -2,6 +2,7 @@ extends Control
 
 signal selected
 
+const TouchMode = preload("res://scripts/touch_mode.gd")
 const Stats = preload("res://scripts/combat_stats.gd")
 const ATLAS = preload("res://assets/ui/desert_relics.png")
 const CARD_SIZE = Vector2(196, 249)
@@ -67,7 +68,7 @@ func set_ability_upgrade(upgrade: AbilityUpgrade, rank: int = 1):
 		if upgrade.max_quantity > 0:
 			tag += "/%d" % upgrade.max_quantity
 	name_label.text = upgrade.name
-	description_label.text = card[3]
+	description_label.text = "Tap Ballista to place." if upgrade.id == "ballista" and TouchMode.enabled() else card[3]
 	stat = format_stat(upgrade.id, rank)
 	queue_redraw()
 
