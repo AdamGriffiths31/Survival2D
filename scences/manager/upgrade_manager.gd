@@ -65,7 +65,7 @@ func on_level_up(_current_level: int):
 
 
 func show_next_upgrade():
-	if run_ended or active_screen != null:
+	if run_ended or active_screen != null or not is_inside_tree():
 		return
 	var chosen = pick_upgrade() if pending_levels > 0 else []
 	if chosen.is_empty():
@@ -84,8 +84,15 @@ func show_next_upgrade():
 
 func on_upgrade_closed():
 	active_screen = null
-	if not run_ended:
-		show_next_upgrade.call_deferred()
+	if run_ended or not is_inside_tree():
+		return
+	show_next_upgrade.call_deferred()
+
+
+func _exit_tree() -> void:
+	# Scene changes free the upgrade screen; ignore the deferred close callback.
+	run_ended = true
+	pending_levels = 0
 
 
 func cancel_upgrades():

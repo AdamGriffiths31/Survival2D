@@ -60,8 +60,16 @@ func _focus_first_card() -> void:
 	cards[0].grab_focus()
 
 
+func _pause_menu_open() -> bool:
+	var scene := get_tree().current_scene
+	if scene == null:
+		return false
+	var pause := scene.get_node_or_null("PauseMenu")
+	return pause != null and pause.open
+
+
 func _unhandled_input(event: InputEvent) -> void:
-	if closing:
+	if closing or _pause_menu_open():
 		return
 	var cards := card_container.get_children()
 	if event is InputEventKey and event.pressed and not event.echo:

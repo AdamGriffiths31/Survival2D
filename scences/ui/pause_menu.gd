@@ -62,6 +62,7 @@ func _restore_focus() -> void:
 
 func quit_to_menu() -> void:
 	if open:
-		FrameBudget.release()
 		open = false
+		visible = false
+		FrameBudget.release()
 	SceneRouter.return_to_menu()

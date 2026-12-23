@@ -147,8 +147,16 @@ func play_discard():
 	$AnimationPlayer.play("discard")
 
 
+func _pause_menu_open() -> bool:
+	var scene := get_tree().current_scene
+	if scene == null:
+		return false
+	var pause := scene.get_node_or_null("PauseMenu")
+	return pause != null and pause.open
+
+
 func select_card():
-	if disabled:
+	if disabled or _pause_menu_open():
 		return
 	disabled = true
 	$HoverAnimationPlayer.stop()
