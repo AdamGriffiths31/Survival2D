@@ -1,7 +1,7 @@
 extends CanvasLayer
-## Floating joystick and modal touch-only Ballista placement.
+## Floating joystick and modal touch placement for deployable weapons.
 const HUD = preload("res://scences/ui/relic_hud.gd")
-const BallistaController = preload("res://scences/ability/ballista/controller.gd")
+const PlaceableController = preload("res://scences/ability/placeable_controller.gd")
 const FrameBudget = preload("res://scripts/interface_frame_budget.gd")
 const FONT = preload("res://resources/theme/fonts/DejaVuSans-Bold.ttf")
 const RADIUS := 38.0
@@ -14,13 +14,15 @@ var art: Node2D
 var finger := -1
 var origin := Vector2.ZERO
 var displacement := Vector2.ZERO
-var placement: BallistaController
+var placement: PlaceableController
 var selected_point := false
 var previous_mouse_emulation := false
 var previous_quit_on_back := true
 var placement_budget := false
 var ballista_label := ""
 var ballista_enabled := false
+var obelisk_label := ""
+var obelisk_enabled := false
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -45,8 +47,8 @@ func on_viewport_resize() -> void:
 	clear_movement()
 	art.queue_redraw()
 
-func controller() -> BallistaController:
-	return player.abilities.get_node_or_null("BallistaController") as BallistaController if is_instance_valid(player) else null
+func controller(node_name := "BallistaController") -> PlaceableController:
+	return player.abilities.get_node_or_null(node_name) as PlaceableController if is_instance_valid(player) else null
 
 func blocked() -> bool:
 	return main.run_finished or pause_menu.open or upgrades.active_screen != null or upgrades.pending_levels > 0
@@ -65,19 +67,21 @@ func _process(_delta: float) -> void:
 
 
 func refresh_ballista_button() -> void:
-	var ballista := controller()
-	var label := ""
-	var enabled := false
-	if is_instance_valid(ballista):
-		enabled = not is_instance_valid(ballista.turret) or ballista.can_redeploy()
-		if enabled:
-			label = "Redeploy" if ballista.turret else "Ballista"
-		elif ballista.has_mobile_mount():
-			label = "%ds" % ceili(ballista.redeploy_remaining)
-	if label != ballista_label or enabled != ballista_enabled:
-		ballista_label = label
-		ballista_enabled = enabled
+	var ballista := button_state(controller())
+	var obelisk := button_state(controller("ObeliskController"))
+	if ballista.label != ballista_label or ballista.enabled != ballista_enabled or obelisk.label != obelisk_label or obelisk.enabled != obelisk_enabled:
+		ballista_label = ballista.label
+		ballista_enabled = ballista.enabled
+		obelisk_label = obelisk.label
+		obelisk_enabled = obelisk.enabled
 		art.queue_redraw()
+
+func button_state(weapon: PlaceableController) -> Dictionary:
+	if not is_instance_valid(weapon):
+		return {"label": "", "enabled": false}
+	if weapon.can_open():
+		return {"label": ("Move " if weapon.deployed else "") + weapon.weapon_name(), "enabled": true}
+	return {"label": "%s %ds" % [weapon.weapon_name(), ceili(weapon.redeploy_remaining)] if weapon.has_mobile_mount() else "", "enabled": false}
 
 func clear_movement() -> void:
 	if finger != -1 and is_instance_valid(art):
@@ -120,18 +124,24 @@ func place_bounds() -> Rect2:
 	var size := get_viewport().get_visible_rect().size
 	return Rect2(size.x - 142, size.y - 94, 132, 48)
 
+func obelisk_bounds() -> Rect2:
+	var bounds := place_bounds()
+	if not ballista_label.is_empty():
+		bounds.position.y -= 54
+	return bounds
+
 func cancel_bounds() -> Rect2:
 	return Rect2(10, get_viewport().get_visible_rect().size.y - 94, 112, 48)
 
-func can_open_placement() -> bool:
-	var ballista := controller()
-	return ballista != null and (not is_instance_valid(ballista.turret) or ballista.can_redeploy())
+func can_open_placement(node_name := "BallistaController") -> bool:
+	var weapon := controller(node_name)
+	return is_instance_valid(weapon) and weapon.can_open()
 
-func begin_placement() -> void:
-	if blocked() or get_tree().paused or not can_open_placement():
+func begin_placement(node_name := "BallistaController") -> void:
+	if blocked() or get_tree().paused or not can_open_placement(node_name):
 		return
 	clear_movement()
-	placement = controller()
+	placement = controller(node_name)
 	selected_point = false
 	placement.set_aiming(true)
 	placement.preview.hide()
@@ -197,6 +207,8 @@ func _input(event: InputEvent) -> void:
 			pause_menu.open_pause()
 		elif not ballista_label.is_empty() and place_bounds().has_point(pos):
 			begin_placement()
+		elif not obelisk_label.is_empty() and obelisk_bounds().has_point(pos):
+			begin_placement("ObeliskController")
 		elif finger == -1:
 			finger = event.index
 			origin = pos
@@ -225,6 +237,8 @@ func draw_controls() -> void:
 		art.draw_rect(Rect2(pause.get_center() + Vector2(x, -10), Vector2(5, 20)), HUD.GOLD)
 	if not ballista_label.is_empty():
 		draw_button(place_bounds(), ballista_label, ballista_enabled)
+	if not obelisk_label.is_empty():
+		draw_button(obelisk_bounds(), obelisk_label, obelisk_enabled)
 	if finger != -1:
 		art.draw_circle(origin, RADIUS, Color(0.16, 0.10, 0.18, 0.27))
 		art.draw_arc(origin, RADIUS, 0, TAU, 48, Color(1, 0.82, 0.46, 0.35), 2)

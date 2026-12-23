@@ -15,17 +15,23 @@ const CRESCENT_SLASH = preload("res://resources/upgrades/sword_crescent.tres")
 const DUELIST_EDGE = preload("res://resources/upgrades/sword_duelist.tres")
 const PLAYER_SPEED = preload("res://resources/upgrades/player_speed.tres")
 const AXE_DAMAGE = preload("res://resources/upgrades/axe_damage.tres")
+const OBELISK = preload("res://resources/upgrades/obelisk.tres")
+const OBELISK_RADIUS = preload("res://resources/upgrades/obelisk_radius.tres")
+const DEEP_SANDS = preload("res://resources/upgrades/obelisk_deep.tres")
+const ROAMING_RELIC = preload("res://resources/upgrades/obelisk_roaming.tres")
 
-const STARTING = [LIGHTNING, BALLISTA, AXE, SWORD_RATE, SWORD_DAMAGE, PLAYER_SPEED]
+const STARTING = [LIGHTNING, BALLISTA, AXE, SWORD_RATE, SWORD_DAMAGE, PLAYER_SPEED, OBELISK]
 const SPECIALIZATIONS = {
 	"axe": [GREAT_AXE, TWIN_AXES],
 	"lightning": [STATIC_FIELD, OVERCHARGE],
 	"ballista": [PIERCING_BOLTS, MOBILE_MOUNT],
 	"sword": [CRESCENT_SLASH, DUELIST_EDGE],
+	"obelisk": [DEEP_SANDS, ROAMING_RELIC],
 }
 # Shared stat upgrades. Specializations are added by followups_for().
 const FOLLOWUPS = {
 	"axe": [AXE_DAMAGE],
+	"obelisk": [OBELISK_RADIUS],
 	"lightning": [
 		preload("res://resources/upgrades/lightning_damage.tres"),
 		preload("res://resources/upgrades/lightning_chain.tres"),

@@ -7,6 +7,7 @@ class_name VelocityComponent
 var velocity := Vector2.ZERO
 var slow_remaining := 0.0
 var speed_scale := 1.0
+var slow_effects := {}
 var player_target: Node2D
 var navigation: RoyalCryptArena
 var navigation_checked := false
@@ -27,16 +28,33 @@ func get_player() -> Node2D:
 
 
 func _physics_process(delta: float):
-	slow_remaining = maxf(0.0, slow_remaining - delta)
-	if slow_remaining == 0.0:
-		speed_scale = 1.0
+	for source in slow_effects.keys():
+		var effect: Vector2 = slow_effects[source]
+		effect.y -= delta
+		if effect.y <= 0:
+			slow_effects.erase(source)
+		else:
+			slow_effects[source] = effect
+	refresh_slow()
+	if slow_effects.is_empty():
 		set_physics_process(false)
 
 
-func apply_slow(multiplier: float, duration: float):
-	speed_scale = minf(speed_scale, lerpf(multiplier, 1.0, slow_resistance))
-	slow_remaining = maxf(slow_remaining, duration)
+func apply_slow(multiplier: float, duration: float, source := "default"):
+	var effect: Vector2 = slow_effects.get(source, Vector2(1.0, 0.0))
+	effect.x = minf(effect.x, lerpf(multiplier, 1.0, slow_resistance))
+	effect.y = maxf(effect.y, duration)
+	slow_effects[source] = effect
+	refresh_slow()
 	set_physics_process(true)
+
+
+func refresh_slow() -> void:
+	speed_scale = 1.0
+	slow_remaining = 0.0
+	for effect: Vector2 in slow_effects.values():
+		speed_scale = minf(speed_scale, effect.x)
+		slow_remaining = maxf(slow_remaining, effect.y)
 
 
 func move(character_body: CharacterBody2D):
