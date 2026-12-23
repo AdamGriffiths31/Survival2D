@@ -80,7 +80,9 @@ func format_stat(id: String, rank: int) -> String:
 			return "%d DMG every %.1fs" % [Stats.value("axe_damage"), Stats.AXE_INTERVAL]
 		"ballista":
 			return "%d DMG every %.1fs" % [Stats.value("ballista_damage"), Stats.value("ballista_rate")]
-		"sword_damage", "axe_damage":
+		"sword_damage":
+			return "%s DMG" % damage_text(Stats.value(id, rank))
+		"axe_damage":
 			return "+%d%% base DMG" % Stats.damage_bonus(id)
 		"axe_size":
 			return "+%d%% blade size" % roundi((Stats.value(id, rank) - 1.0) * 100)
@@ -113,6 +115,12 @@ func format_stat(id: String, rank: int) -> String:
 		"player_speed":
 			return "%d px/s" % Stats.value(id, rank)
 	return ""
+
+
+func damage_text(amount: float) -> String:
+	if is_equal_approx(amount, roundf(amount)):
+		return "%d" % roundi(amount)
+	return "%.2f" % amount
 
 
 func _draw():

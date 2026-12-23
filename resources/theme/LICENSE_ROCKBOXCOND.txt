@@ -1,0 +1,8 @@
+Rockboxcond12
+Author: frizznickrz
+Source: https://www.pentacom.jp/pentacom/bitfontmaker2/gallery/?id=740
+License: Public Domain
+
+The bundled font is a modified copy of that public-domain face. The zero
+glyph was redrawn with a single open counter so 0 and 8 stay distinct in
+the HUD. Other glyphs are unchanged.
