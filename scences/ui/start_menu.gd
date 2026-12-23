@@ -144,7 +144,7 @@ func show_page(page: Page, focus: Control = null) -> void:
 	# Keep the guide crisp at window resolution; other pages retain pixel art.
 	menu_window.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS if upgrade_guide.visible else menu_scale_mode
 	if upgrade_guide.visible:
-		upgrade_guide.focus_tab()
+		upgrade_guide.begin_browsing()
 	elif focus != null:
 		focus.grab_focus()
 
@@ -186,7 +186,7 @@ func _unhandled_input(event):
 
 func return_to_home() -> bool:
 	if upgrade_guide.visible:
-		show_upgrade_guide(false)
+		upgrade_guide.go_back()
 	elif settings_controls.visible:
 		show_settings(false)
 	elif level_controls.visible:

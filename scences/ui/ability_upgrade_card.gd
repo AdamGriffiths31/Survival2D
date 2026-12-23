@@ -3,7 +3,6 @@ extends Control
 signal selected
 
 const TouchMode = preload("res://scripts/touch_mode.gd")
-const Stats = preload("res://scripts/combat_stats.gd")
 const ATLAS = preload("res://assets/ui/desert_relics.png")
 const CARD_SIZE = Vector2(196, 249)
 const INK = Color("302035")
@@ -13,30 +12,31 @@ const RUST = Color("954528")
 const BLUE = Color("354f76")
 const PLUM = Color("733958")
 
-# Tile in the four-column atlas, accent, family, short description.
+# Tile, accent, family, qualitative effect, optional essential context.
 const CARDS = {
-	"lightning": [0, TEAL, "CHAIN", "Shock up to 3 enemies."],
-	"axe": [1, RUST, "ORBIT", "Spin an axe around you."],
-	"ballista": [2, BLUE, "DEPLOY", "Press Q to place it once."],
-	"sword_damage": [3, PLUM, "SWORD", "Hit harder with each strike."],
-	"sword_rate": [4, PLUM, "SWORD", "Shorten the attack delay."],
-	"sword_crescent": [3, PLUM, "CRESCENT", "Locks Duelist's Edge."],
-	"sword_duelist": [4, PLUM, "DUELIST", "Locks Crescent Slash."],
-	"axe_damage": [5, RUST, "AXE", "Strengthen every axe hit."],
-	"axe_size": [5, RUST, "SIZE", "Locks Twin Axes."],
-	"axe_twin": [1, RUST, "TWIN", "Locks Great Axe."],
-	"player_speed": [6, Color("506332"), "MOVEMENT", "Run faster in any direction."],
-	"lightning_damage": [7, TEAL, "STAFF", "Boost every lightning hit."],
-	"lightning_chain": [8, TEAL, "STAFF", "Jump to one more enemy."],
-	"lightning_rate": [9, TEAL, "STAFF", "Cast lightning more often."],
-	"lightning_static": [8, TEAL, "STATIC", "Locks Overcharge."],
-	"lightning_overcharge": [7, TEAL, "SURGE", "Locks Static Field."],
-	"ballista_damage": [10, BLUE, "BALLISTA", "Strengthen every bolt."],
-	"ballista_range": [11, BLUE, "BALLISTA", "Reach more distant foes."],
-	"ballista_rate": [12, BLUE, "BALLISTA", "Fire bolts more often."],
-	"ballista_pierce": [10, BLUE, "PIERCE", "Locks Mobile Mount."],
-	"ballista_mobile": [11, BLUE, "MOBILE", "Locks Piercing Bolts."],
+	"lightning": [0, TEAL, "CHAIN", "Chained lightning"],
+	"axe": [1, RUST, "ORBIT", "Spinning axe"],
+	"ballista": [2, BLUE, "DEPLOY", "Deployable turret", "Press Q to place."],
+	"sword_damage": [3, PLUM, "SWORD", "Increased damage"],
+	"sword_rate": [4, PLUM, "SWORD", "Reduced cooldown"],
+	"sword_crescent": [3, PLUM, "CRESCENT", "Wider strikes", "Locks Duelist's Edge."],
+	"sword_duelist": [4, PLUM, "DUELIST", "Stronger vs elites", "Locks Crescent Slash."],
+	"axe_damage": [5, RUST, "AXE", "Increased damage"],
+	"axe_size": [5, RUST, "SIZE", "Larger blade", "Locks Twin Axes."],
+	"axe_twin": [1, RUST, "TWIN", "Extra axe", "Locks Great Axe."],
+	"player_speed": [6, Color("506332"), "MOVEMENT", "Faster movement"],
+	"lightning_damage": [7, TEAL, "STAFF", "Increased damage"],
+	"lightning_chain": [8, TEAL, "STAFF", "More targets"],
+	"lightning_rate": [9, TEAL, "STAFF", "Reduced cooldown"],
+	"lightning_static": [8, TEAL, "STATIC", "Slows enemies", "Locks Overcharge."],
+	"lightning_overcharge": [7, TEAL, "SURGE", "Stronger first hit", "Locks Static Field."],
+	"ballista_damage": [10, BLUE, "BALLISTA", "Increased damage"],
+	"ballista_range": [11, BLUE, "BALLISTA", "Increased range"],
+	"ballista_rate": [12, BLUE, "BALLISTA", "Faster reload"],
+	"ballista_pierce": [10, BLUE, "PIERCE", "Bolts pierce foes", "Locks Mobile Mount."],
+	"ballista_mobile": [11, BLUE, "MOBILE", "Relocatable turret", "Locks Piercing Bolts."],
 }
+
 
 @onready var name_label: Label = $%NameLabel
 @onready var description_label: Label = $%DescriptionLabel
@@ -59,7 +59,7 @@ func _ready():
 
 
 func set_ability_upgrade(upgrade: AbilityUpgrade, rank: int = 1):
-	var card = CARDS.get(upgrade.id, [0, TEAL, "UPGRADE", upgrade.description])
+	var card = CARDS.get(upgrade.id, [0, TEAL, "UPGRADE", "Improved ability"])
 	tile = card[0]
 	accent = card[1]
 	tag = card[2]
@@ -68,60 +68,20 @@ func set_ability_upgrade(upgrade: AbilityUpgrade, rank: int = 1):
 		if upgrade.max_quantity > 0:
 			tag += "/%d" % upgrade.max_quantity
 	name_label.text = upgrade.name
-	description_label.text = "Tap Ballista to place." if upgrade.id == "ballista" and TouchMode.enabled() else card[3]
-	stat = format_stat(upgrade.id, rank)
+	description_label.text = note_for(upgrade.id)
+	stat = effect_for(upgrade.id)
 	queue_redraw()
 
 
-func format_stat(id: String, rank: int) -> String:
-	match id:
-		"lightning":
-			return "%d DMG every %ds" % [Stats.value("lightning_damage"), Stats.value("lightning_rate")]
-		"axe":
-			return "%d DMG every %.1fs" % [Stats.value("axe_damage"), Stats.AXE_INTERVAL]
-		"ballista":
-			return "%d DMG every %.1fs" % [Stats.value("ballista_damage"), Stats.value("ballista_rate")]
-		"sword_damage":
-			return "%s DMG" % damage_text(Stats.value(id, rank))
-		"axe_damage":
-			return "+%d%% base DMG" % Stats.damage_bonus(id)
-		"axe_size":
-			return "+%d%% blade size" % roundi((Stats.value(id, rank) - 1.0) * 100)
-		"axe_twin":
-			return "2 axes, %d%% DMG each" % roundi(Stats.AXE_TWIN_DAMAGE * 100)
-		"sword_rate":
-			return "%.2fs cooldown" % Stats.value(id, rank)
-		"sword_crescent":
-			return "+%d%% strike size" % roundi(100 * (Stats.SWORD_CRESCENT_SCALE - 1.0))
-		"sword_duelist":
-			return "+%d%% elite DMG" % roundi(100 * (Stats.SWORD_DUELIST_DAMAGE - 1.0))
-		"lightning_damage", "ballista_damage":
-			return "%d DMG" % Stats.value(id, rank)
-		"lightning_rate":
-			return "%.1fs cooldown" % Stats.value(id, rank)
-		"ballista_rate":
-			return "%.1fs reload" % Stats.value(id, rank)
-		"lightning_chain":
-			return "%d targets" % Stats.value(id, rank)
-		"lightning_static":
-			return "-%d%% speed for %.1fs" % [roundi(100 * (1.0 - Stats.LIGHTNING_SLOW)), Stats.LIGHTNING_SLOW_TIME]
-		"lightning_overcharge":
-			return "+%d%% first hit" % roundi(100 * (Stats.LIGHTNING_OVERCHARGE - 1.0))
-		"ballista_range":
-			return "%d px range" % Stats.value(id, rank)
-		"ballista_pierce":
-			return "Up to %d foes" % Stats.BALLISTA_PIERCE_TARGETS
-		"ballista_mobile":
-			return "Redeploy every %ds" % Stats.BALLISTA_REDEPLOY_TIME
-		"player_speed":
-			return "%d px/s" % Stats.value(id, rank)
-	return ""
+static func effect_for(id: String) -> String:
+	return CARDS.get(id, [0, TEAL, "UPGRADE", "Improved ability"])[3]
 
 
-func damage_text(amount: float) -> String:
-	if is_equal_approx(amount, roundf(amount)):
-		return "%d" % roundi(amount)
-	return "%.2f" % amount
+static func note_for(id: String) -> String:
+	if id == "ballista" and TouchMode.enabled():
+		return "Tap Ballista to place."
+	var info: Array = CARDS.get(id, [])
+	return info[4] if info.size() > 4 else ""
 
 
 func _draw():
