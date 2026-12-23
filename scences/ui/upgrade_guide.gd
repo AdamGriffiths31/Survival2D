@@ -167,7 +167,8 @@ func footer(message: String):
 
 
 func _draw():
-	box(0, 0, 640, 360, Color("1a1324dc"))
+	var viewport := get_viewport_rect().size
+	box(-position.x, -position.y, viewport.x, viewport.y, Color("1a1324dc"))
 	plate(10, 8, 620, 344)
 	text_at("UPGRADE GUIDE", 24, 39, 27, GOLD, FONT)
 	text_at("Choose a weapon to explore its upgrade path.", 24, 55, 14, IVORY)

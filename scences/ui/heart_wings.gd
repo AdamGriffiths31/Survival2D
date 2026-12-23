@@ -18,6 +18,7 @@ func _ready():
 	health = player.health_component
 	filled = ceili(health.current_health)
 	health.health_changed.connect(update_hearts)
+	get_viewport().size_changed.connect(queue_redraw)
 	queue_redraw()
 
 

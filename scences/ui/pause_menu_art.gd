@@ -6,7 +6,7 @@ func _draw():
 	# Darken the encounter without obscuring the player or battlefield.
 	for i in 14:
 		var width := size.x * 0.70 / 14.0
-		box(i * width, 0, ceilf(width), size.y, Color(0.09, 0.06, 0.14, 0.45 * (1 - i / 14.0)))
+		box(i * width, -position.y, ceilf(width), size.y, Color(0.09, 0.06, 0.14, 0.45 * (1 - i / 14.0)))
 	plate(16, 45, 246, 270)
 	for x in [30, 248]:
 		for y in [60, 300]:

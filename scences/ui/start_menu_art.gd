@@ -1,5 +1,7 @@
 extends "res://scences/ui/relic_hud.gd"
 
+const VERSION_FONT = preload("res://resources/theme/fonts/DejaVuSansMono.ttf")
+
 var settings_open := false
 var levels_open := false
 var music_percent := 100
@@ -22,15 +24,22 @@ func button_back(x, y, w, h, primary = false):
 		box(x + 8, y + 3, w - 16, 1, Color("704554"))
 
 func _draw():
-	box(0, 0, 640, 360, Color("24182755"))
+	var viewport := get_viewport_rect().size
+	box(0, -position.y, viewport.x, viewport.y, Color("24182755"))
 	plate(15, 15, 259, 330)
 	for yy in [31, 329]:
 		for xx in [31, 257]:
 			diamond(xx, yy, 6, GOLD)
 			diamond(xx, yy, 3, TEAL)
+	var tagline_center := 465.0 + (viewport.x - 640.0) / 2.0
 	for i in 6:
-		box(300 + i * 61, 330, 42, 1, Color("ffca6a90"))
-	centered_text("SURVIVE  ·  LEVEL UP  ·  ENDURE", 465, 347, 15, IVORY, 3)
+		box(tagline_center - 165 + i * 61, 330, 42, 1, Color("ffca6a90"))
+	centered_text("SURVIVE  ·  LEVEL UP  ·  ENDURE", tagline_center, 347, 15, IVORY, 3)
+	var version := str(ProjectSettings.get_setting("application/config/version", ""))
+	if not version.is_empty():
+		var label := "v" + version
+		var label_width := VERSION_FONT.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
+		draw_string(VERSION_FONT, Vector2(viewport.x - label_width - 12, viewport.y - position.y - 7), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("e9cdb6b5"))
 	if levels_open:
 		centered_text("CHOOSE ARENA", 144, 91, 30, GOLD, 3)
 		divider(144, 110, 92)

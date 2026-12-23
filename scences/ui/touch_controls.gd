@@ -37,6 +37,13 @@ func _ready() -> void:
 	art = HUD.new()
 	add_child(art)
 	art.draw.connect(draw_controls)
+	get_viewport().size_changed.connect(on_viewport_resize)
+
+
+func on_viewport_resize() -> void:
+	# Touch coordinates belong to the previous viewport until a new press.
+	clear_movement()
+	art.queue_redraw()
 
 func controller() -> BallistaController:
 	return player.abilities.get_node_or_null("BallistaController") as BallistaController if is_instance_valid(player) else null

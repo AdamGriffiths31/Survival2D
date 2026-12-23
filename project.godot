@@ -11,9 +11,10 @@ config_version=5
 [application]
 
 config/name="Desert Survival"
+config/version="0.1.3"
 run/main_scene="res://scences/ui/start_menu.tscn"
 config/features=PackedStringArray("4.4", "Forward Plus")
-config/icon="res://icon.svg"
+config/icon="res://assets/ui/desert_survival_icon.png"
 
 [autoload]
 
@@ -41,7 +42,7 @@ upgrade_card=""
 
 [gui]
 
-theme/custom="uid://dk8m5kwfs65p8"
+theme/custom="res://resources/theme/theme.tres"
 
 [input]
 
@@ -84,5 +85,8 @@ left_click={
 2d_physics/layer_5="PlayerPickup"
 
 [rendering]
+
+renderer/rendering_method.mobile="mobile"
+textures/vram_compression/import_etc2_astc=true
 
 textures/canvas_textures/default_texture_filter=0

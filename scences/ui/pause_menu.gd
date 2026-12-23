@@ -14,6 +14,15 @@ func _ready() -> void:
 	visible = false
 	resume_button.pressed.connect(close_pause)
 	menu_button.pressed.connect(quit_to_menu)
+	get_viewport().size_changed.connect(layout_viewport)
+	layout_viewport()
+
+
+func layout_viewport() -> void:
+	var offset := (get_viewport().get_visible_rect().size.y - 360.0) / 2.0
+	$Panel.position.y = 45.0 + offset
+	$Art.position.y = offset
+	$Art.queue_redraw()
 
 
 func _unhandled_input(event: InputEvent) -> void:

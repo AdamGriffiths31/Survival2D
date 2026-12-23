@@ -72,6 +72,15 @@ func configure_crypt() -> void:
 	camera.limit_bottom = int(crypt.BOUNDS.end.y)
 	camera.global_position = $%Player.global_position
 	camera.reset_smoothing()
+	get_viewport().size_changed.connect(fit_crypt_camera)
+	fit_crypt_camera()
+
+
+func fit_crypt_camera() -> void:
+	var viewport := get_viewport().get_visible_rect().size
+	var bounds := crypt.BOUNDS.size
+	var fit := maxf(1.0, maxf(viewport.x / bounds.x, viewport.y / bounds.y))
+	$GameCamera.zoom = Vector2.ONE * fit
 
 
 func begin_clearance():
