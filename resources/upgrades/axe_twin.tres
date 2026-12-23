@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="AbilityUpgrade" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://resources/upgrades/ability_upgrade.gd" id="1_upgrade"]
+
+[resource]
+script = ExtResource("1_upgrade")
+id = "axe_twin"
+max_quantity = 1
+name = "Twin Axes"
+description = "Adds a second axe opposite the first. Each deals 75% damage. Excludes Great Axe."

@@ -1,0 +1,49 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="PackedScene" path="res://scences/game_object/basic_enemy/basic_enemy.tscn" id="1_base"]
+[ext_resource type="Script" path="res://scences/game_object/pharaoh_enemy/pharaoh_enemy.gd" id="2_script"]
+[ext_resource type="Texture2D" path="res://scences/game_object/pharaoh_enemy/pharaoh.svg" id="3_sprite"]
+[ext_resource type="AudioStream" path="res://assets/audio/impactMining_003.ogg" id="4_curse"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_hit"]
+radius = 24.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_body"]
+radius = 17.0
+
+[node name="PharaohEnemy" instance=ExtResource("1_base")]
+collision_mask = 1
+script = ExtResource("2_script")
+contact_damage = 2
+
+[node name="AnimationPlayer" parent="." index="0"]
+autoplay = ""
+
+[node name="HealthComponent" parent="." index="1"]
+max_health = 520.0
+
+[node name="VialDropComponent" parent="." index="2"]
+drop_percent = 0.0
+
+[node name="VelocityComponent" parent="." index="3"]
+max_speed = 38
+acceleration = 4.0
+slow_resistance = 0.6
+
+[node name="CollisionShape2D" parent="HurtboxComponent" index="0"]
+position = Vector2(0,-21)
+shape = SubResource("CircleShape2D_hit")
+
+[node name="Sprite2D" parent="Visuals" index="0"]
+texture = ExtResource("3_sprite")
+offset = Vector2(0,-24)
+
+[node name="CollisionShape2D" parent="." index="9"]
+position = Vector2(0,-13)
+shape = SubResource("CircleShape2D_body")
+
+[node name="CurseAudio" type="AudioStreamPlayer2D" parent="." index="10"]
+stream = ExtResource("4_curse")
+bus = &"sfx"
+volume_db = -3.0
+max_distance = 500.0

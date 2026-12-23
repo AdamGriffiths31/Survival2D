@@ -1,0 +1,38 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="PackedScene" path="res://scences/game_object/basic_enemy/basic_enemy.tscn" id="1_base"]
+[ext_resource type="Texture2D" path="res://scences/game_object/brute_enemy/brute.svg" id="2_sprite"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_hit"]
+radius = 16.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_body"]
+radius = 10.0
+
+[node name="BruteEnemy" instance=ExtResource("1_base")]
+contact_damage = 2
+
+[node name="AnimationPlayer" parent="." index="0"]
+speed_scale = 0.6
+
+[node name="HealthComponent" parent="." index="1"]
+max_health = 60.0
+
+[node name="VialDropComponent" parent="." index="2"]
+drop_percent = 0.75
+
+[node name="VelocityComponent" parent="." index="3"]
+max_speed = 25
+acceleration = 3.0
+
+[node name="CollisionShape2D" parent="HurtboxComponent" index="0"]
+position = Vector2(0, -11)
+shape = SubResource("CircleShape2D_hit")
+
+[node name="Sprite2D" parent="Visuals" index="0"]
+texture = ExtResource("2_sprite")
+offset = Vector2(0, -12)
+
+[node name="CollisionShape2D" parent="." index="9"]
+position = Vector2(0, -10)
+shape = SubResource("CircleShape2D_body")

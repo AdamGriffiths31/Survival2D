@@ -1,0 +1,1 @@
+Keep temporary playtest files under `tmp/`. Write logs to `tmp/logs/`, screenshots to `tmp/screenshots/`, and one-off test scripts to `tmp/tools/`. Create subfolders as needed. Use Godot's `--log-file` option for local test runs.

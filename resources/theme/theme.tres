@@ -1,4 +1,4 @@
-[gd_resource type="Theme" load_steps=11 format=3 uid="uid://dk8m5kwfs65p8"]
+[gd_resource type="Theme" load_steps=10 format=3 uid="uid://dk8m5kwfs65p8"]
 
 [ext_resource type="Texture2D" uid="uid://cxfch3ibsb6ht" path="res://assets/ui/ui.png" id="1_8n3oo"]
 [ext_resource type="FontFile" uid="uid://duaxflpmd6vc5" path="res://resources/theme/Rockboxcond12.ttf" id="1_8tjqa"]
@@ -17,11 +17,8 @@ region_rect = Rect2(18, 2, 12, 12)
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_8n3oo"]
 
-[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_8n3oo"]
-load_path = "res://.godot/imported/ui.png-18543ef61e2d0147d509ac18b5e095b1.ctex"
-
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_65ii4"]
-texture = SubResource("CompressedTexture2D_8n3oo")
+texture = ExtResource("1_8n3oo")
 texture_margin_left = 3.0
 texture_margin_top = 3.0
 texture_margin_right = 3.0

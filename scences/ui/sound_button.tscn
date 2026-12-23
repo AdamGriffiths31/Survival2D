@@ -11,7 +11,7 @@
 [node name="SoundButton" type="Button"]
 offset_right = 6.0
 offset_bottom = 6.0
-text = "Sound Butoon"
+text = "Sound Button"
 script = ExtResource("1_b4l4g")
 
 [node name="RandomStreamPlayerComponent" parent="." instance=ExtResource("2_nk6p2")]

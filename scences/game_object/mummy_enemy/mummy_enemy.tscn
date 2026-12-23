@@ -1,0 +1,41 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="PackedScene" path="res://scences/game_object/basic_enemy/basic_enemy.tscn" id="1_base"]
+[ext_resource type="Script" path="res://scences/game_object/mummy_enemy/mummy_enemy.gd" id="2_script"]
+[ext_resource type="Script" path="res://scences/game_object/mummy_enemy/mummy_health.gd" id="3_health"]
+[ext_resource type="Texture2D" path="res://scences/game_object/mummy_enemy/mummy.svg" id="4_sprite"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_hit"]
+radius = 12.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_body"]
+radius = 8.0
+
+[node name="MummyEnemy" instance=ExtResource("1_base")]
+script = ExtResource("2_script")
+
+[node name="AnimationPlayer" parent="." index="0"]
+autoplay = ""
+
+[node name="HealthComponent" parent="." index="1"]
+script = ExtResource("3_health")
+max_health = 24.0
+
+[node name="VialDropComponent" parent="." index="2"]
+drop_percent = 0.7
+
+[node name="VelocityComponent" parent="." index="3"]
+max_speed = 42
+acceleration = 5.0
+
+[node name="CollisionShape2D" parent="HurtboxComponent" index="0"]
+position = Vector2(0,-12)
+shape = SubResource("CircleShape2D_hit")
+
+[node name="Sprite2D" parent="Visuals" index="0"]
+texture = ExtResource("4_sprite")
+offset = Vector2(0,-13)
+
+[node name="CollisionShape2D" parent="." index="9"]
+position = Vector2(0,-9)
+shape = SubResource("CircleShape2D_body")

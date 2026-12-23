@@ -1,0 +1,35 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scences/main/desert.gd" id="8_desert"]
+[ext_resource type="Script" path="res://scences/main/landmark.gd" id="9_landmark"]
+
+[node name="Desert" type="Node2D"]
+script = ExtResource("8_desert")
+
+[node name="SunCourt" type="Node2D" parent="."]
+script = ExtResource("9_landmark")
+
+[node name="DesertOasis" type="Node2D" parent="."]
+position = Vector2(-640, -384)
+script = ExtResource("9_landmark")
+layout = 0
+
+[node name="AbandonedCaravan" type="Node2D" parent="."]
+position = Vector2(640, 384)
+script = ExtResource("9_landmark")
+layout = 2
+
+[node name="SandwormFossil" type="Node2D" parent="."]
+position = Vector2(-936, 650)
+script = ExtResource("9_landmark")
+layout = 3
+
+[node name="FloweringCacti" type="Node2D" parent="."]
+position = Vector2(414, -504)
+script = ExtResource("9_landmark")
+layout = 4
+
+[node name="BrokenCart" type="Node2D" parent="."]
+position = Vector2(900, 10)
+script = ExtResource("9_landmark")
+layout = 5

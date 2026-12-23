@@ -1,3 +1,7 @@
 # Godot 4+ specific ignores
 .godot/
 /android/
+
+# Local playtests and captures
+/tmp/*
+!/tmp/.gdignore

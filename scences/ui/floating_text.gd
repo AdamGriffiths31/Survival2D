@@ -3,9 +3,6 @@ extends Node2D
 @onready var label: Label = $Label
 
 
-func _ready():
-	pass
-
 
 func start(text: String):
 	label.text = text

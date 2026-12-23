@@ -10,8 +10,8 @@ config_version=5
 
 [application]
 
-config/name="2DSurvival"
-run/main_scene="uid://b625vbocm6rdu"
+config/name="Desert Survival"
+run/main_scene="res://scences/ui/start_menu.tscn"
 config/features=PackedStringArray("4.4", "Forward Plus")
 config/icon="res://icon.svg"
 
@@ -19,6 +19,7 @@ config/icon="res://icon.svg"
 
 GameEvents="*res://scences/autoload/game_events.tscn"
 MusicPlayer="*res://scences/autoload/music_player.tscn"
+SceneRouter="*res://scences/autoload/scene_router.gd"
 
 [debug]
 
