@@ -65,13 +65,14 @@ func on_level_up(_current_level: int):
 
 
 func show_next_upgrade():
-	if run_ended or active_screen != null:
+	if run_ended or active_screen != null or not is_inside_tree():
 		return
 	var chosen = pick_upgrade() if pending_levels > 0 else []
 	if chosen.is_empty():
 		pending_levels = 0
 		get_tree().call_group("gameplay_hud", "show")
-		get_tree().paused = false
+		if not _pause_menu_open():
+			get_tree().paused = false
 		return
 
 	pending_levels -= 1
@@ -82,10 +83,25 @@ func show_next_upgrade():
 	active_screen.tree_exited.connect(on_upgrade_closed)
 
 
+func _pause_menu_open() -> bool:
+	var scene := get_tree().current_scene
+	if scene == null:
+		return false
+	var pause := scene.get_node_or_null("PauseMenu")
+	return pause != null and pause.open
+
+
 func on_upgrade_closed():
 	active_screen = null
-	if not run_ended:
-		show_next_upgrade.call_deferred()
+	if run_ended or not is_inside_tree():
+		return
+	show_next_upgrade.call_deferred()
+
+
+func _exit_tree() -> void:
+	# Scene changes free the upgrade screen; ignore the deferred close callback.
+	run_ended = true
+	pending_levels = 0
 
 
 func cancel_upgrades():

@@ -73,24 +73,25 @@ func _draw():
 	bevel(330, y + 4, width - 8, 28, "452d40", 3)
 
 func draw_crypt_header():
-	box(82,50,476,95,"392a39")
-	for y in range(50,145,19):
+	# Keep the doorway above the VICTORY/DEFEAT title row.
+	box(82,50,476,72,"392a39")
+	for y in range(50,122,18):
 		for x in range(82,558,34):
-			box(x,y,33,18,"986146" if victory else "69404a")
+			box(x,y,33,17,"986146" if victory else "69404a")
 			box(x+1,y+1,31,2,"c88b56" if victory else "936052")
 	for side in [-1,1]:
 		for k in 2:
 			var x = 320+side*(190-k*36)
-			box(x-10,52,20,91,INK)
-			box(x-8,54,16,87,"bd8251")
-			box(x-5,65,10,55,"287879" if victory else "47525d")
-			diamond(x,87,5,GOLD)
+			box(x-10,52,20,68,INK)
+			box(x-8,54,16,64,"bd8251")
+			box(x-5,62,10,42,"287879" if victory else "47525d")
+			diamond(x,80,5,GOLD)
 			box(x-13,54,26,7,GOLD)
-			box(x-13,132,26,7,GOLD)
-	plate(278,53,84,83)
-	box(293,62,54,69,"1e1b2c")
-	box(301,69,38,57,"b77940")
-	box(305,73,30,48,GOLD)
-	box(310,79,20,13,IVORY)
-	for y in range(96,119,6):
+			box(x-13,112,26,7,GOLD)
+	plate(278,52,84,66)
+	box(293,58,54,54,"1e1b2c")
+	box(301,64,38,44,"b77940")
+	box(305,68,30,36,GOLD)
+	box(310,72,20,11,IVORY)
+	for y in range(86,104,6):
 		box(308,y,24,2,TEAL)

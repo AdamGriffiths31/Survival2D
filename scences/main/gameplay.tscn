@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="PackedScene" uid="uid://dncw8kr3xf2yt" path="res://scences/manager/enemy_manager.tscn" id="1_8b1k0"]
 [ext_resource type="PackedScene" uid="uid://dtedyagwo4ye0" path="res://scences/ui/arena_time_ui.tscn" id="1_alpum"]
@@ -12,6 +12,7 @@
 [ext_resource type="PackedScene" uid="uid://p3rcbac23c1c" path="res://scences/ui/end_screen.tscn" id="4_tag4d"]
 [ext_resource type="PackedScene" uid="uid://v0io52neam35" path="res://scences/manager/upgrade_manager.tscn" id="6_b5a5m"]
 [ext_resource type="PackedScene" uid="uid://c0tkiefiah00m" path="res://scences/game_object/wizard_enemy/wizard_enemy.tscn" id="7_4dvx8"]
+[ext_resource type="PackedScene" path="res://scences/ui/pause_menu.tscn" id="8_pause"]
 
 
 
@@ -47,3 +48,5 @@ y_sort_enabled = true
 unique_name_in_owner = true
 
 [node name="Foreground" type="Node2D" parent="." groups=["foreground_layer"]]
+
+[node name="PauseMenu" parent="." instance=ExtResource("8_pause")]
