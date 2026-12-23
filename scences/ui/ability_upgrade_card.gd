@@ -185,7 +185,8 @@ func on_mouse_entered():
 	if disabled:
 		return
 	hovered = true
-	grab_focus()
+	if not _pause_menu_open():
+		grab_focus()
 	$HoverAnimationPlayer.play("Hover")
 	queue_redraw()
 

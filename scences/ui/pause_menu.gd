@@ -7,7 +7,6 @@ const FrameBudget = preload("res://scripts/interface_frame_budget.gd")
 @onready var menu_button: Button = $%MenuButton
 
 var open := false
-var resume_paused := false
 
 
 func _ready() -> void:
@@ -34,7 +33,6 @@ func open_pause() -> void:
 	if open:
 		return
 	open = true
-	resume_paused = get_tree().paused
 	get_tree().paused = true
 	visible = true
 	FrameBudget.acquire()
@@ -47,8 +45,28 @@ func close_pause() -> void:
 	open = false
 	visible = false
 	FrameBudget.release()
-	get_tree().paused = resume_paused
+	# The upgrade screen may have closed while this overlay was open.
+	get_tree().paused = _upgrade_screen_open()
 	_restore_focus()
+
+
+func _upgrade_screen_open() -> bool:
+	var scene := get_tree().current_scene
+	if scene == null:
+		return false
+	var upgrades := scene.get_node_or_null("UpgradeManager")
+	if upgrades == null:
+		return false
+	return upgrades.active_screen != null or upgrades.pending_levels > 0
+
+
+func _process(_delta: float) -> void:
+	if not open:
+		return
+	get_tree().paused = true
+	var focus := get_viewport().gui_get_focus_owner()
+	if focus != resume_button and focus != menu_button:
+		resume_button.grab_focus()
 
 
 func _restore_focus() -> void:

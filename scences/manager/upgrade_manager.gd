@@ -71,7 +71,8 @@ func show_next_upgrade():
 	if chosen.is_empty():
 		pending_levels = 0
 		get_tree().call_group("gameplay_hud", "show")
-		get_tree().paused = false
+		if not _pause_menu_open():
+			get_tree().paused = false
 		return
 
 	pending_levels -= 1
@@ -80,6 +81,14 @@ func show_next_upgrade():
 	active_screen.set_ability_upgrades(chosen, current_upgrades)
 	active_screen.upgrade_selected.connect(apply_upgrade)
 	active_screen.tree_exited.connect(on_upgrade_closed)
+
+
+func _pause_menu_open() -> bool:
+	var scene := get_tree().current_scene
+	if scene == null:
+		return false
+	var pause := scene.get_node_or_null("PauseMenu")
+	return pause != null and pause.open
 
 
 func on_upgrade_closed():

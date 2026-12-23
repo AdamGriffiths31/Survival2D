@@ -57,7 +57,8 @@ func _focus_first_card() -> void:
 			card.focus_neighbor_left = cards[i - 1].get_path()
 		if i < cards.size() - 1:
 			card.focus_neighbor_right = cards[i + 1].get_path()
-	cards[0].grab_focus()
+	if not _pause_menu_open():
+		cards[0].grab_focus()
 
 
 func _pause_menu_open() -> bool:
