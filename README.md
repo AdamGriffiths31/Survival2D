@@ -20,6 +20,21 @@ This project showcases gameplay programming, character progression systems, and 
 
 - [Godot Engine](https://godotengine.org/) (Game development)
 - GDScript (Programming)
+- [GUT](https://github.com/bitwes/Gut) 9.4.0 for automated tests
+
+## Tests
+
+GUT 9.4.0 is vendored in `addons/gut/`. Unit tests live in `test/unit/`, and scene tests live in `test/integration/`.
+
+Godot 4.4 is required. From the project root:
+
+```bash
+GODOT=/path/to/godot ./test/run_tests.sh
+```
+
+The script imports the project, then runs the unit tests and the integration tests. Pause, key, and focus checks inject input, which reaches the game under Godot 4.4 `--headless`. Touch focus-loss and Android Back are covered in the integration tests. A final launch with `--touch-controls` checks that the flag turns touch mode on. GUT treats that flag as an unknown option, so the flag check runs outside GUT.
+
+A run fails if Godot exits non-zero, if the log contains a script error, or if a pass executes no tests. Known open issues are marked pending and do not fail the run.
 
 ## Gameplay
 
