@@ -17,6 +17,7 @@ const VIAL = preload("res://scences/game_object/experience_vial/experience_vial.
 @onready var settings_controls = $UILayer/SettingsControls
 @onready var level_controls = $UILayer/LevelControls
 @onready var desert_button = $UILayer/LevelControls/DesertButton
+@onready var canyon_button = $UILayer/LevelControls/CanyonButton
 @onready var crypt_button = $UILayer/LevelControls/CryptButton
 @onready var level_back_button = $UILayer/LevelControls/BackButton
 @onready var upgrade_guide = $UILayer/UpgradeGuide
@@ -126,6 +127,7 @@ func build_controls():
 		slider.add_theme_icon_override("grabber_highlight", highlight)
 	start_button.pressed.connect(func(): show_levels(true))
 	desert_button.pressed.connect(start_game.bind(SceneRouter.SUN_COURT, desert_button))
+	canyon_button.pressed.connect(start_game.bind(SceneRouter.EMBER_CANYON, canyon_button))
 	crypt_button.pressed.connect(start_game.bind(SceneRouter.ROYAL_CRYPT, crypt_button))
 	level_back_button.pressed.connect(func(): show_levels(false))
 	settings_button.pressed.connect(func(): show_settings(true))
@@ -258,6 +260,7 @@ func start_game(path: String, button: Button) -> void:
 		return
 	selected_stage = button
 	desert_button.disabled = true
+	canyon_button.disabled = true
 	crypt_button.disabled = true
 	level_back_button.disabled = true
 	selected_stage.text = "LOADING..."
@@ -266,9 +269,11 @@ func start_game(path: String, button: Button) -> void:
 
 func reset_stage_buttons() -> void:
 	desert_button.disabled = false
+	canyon_button.disabled = false
 	crypt_button.disabled = false
 	level_back_button.disabled = false
 	desert_button.text = "SUN COURT"
+	canyon_button.text = "EMBER CANYON"
 	crypt_button.text = "ROYAL CRYPT"
 
 

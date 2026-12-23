@@ -5,7 +5,9 @@ signal level_up(new_level: int)
 
 const TARGET_EXPERIENCE_GROWTH = 5
 const CryptPacing = preload("res://scripts/royal_crypt_pacing.gd")
+const CanyonPacing = preload("res://scripts/ember_canyon_pacing.gd")
 var crypt_progression := false
+var canyon_progression := false
 
 var current_experience = 0
 var total_experience: float = 0.0
@@ -23,6 +25,14 @@ func increment_experience(number: float):
 	while current_experience >= target_experience:
 		current_experience -= target_experience
 		current_level += 1
-		target_experience += CryptPacing.experience_growth(current_level) if crypt_progression else TARGET_EXPERIENCE_GROWTH
+		target_experience += experience_growth()
 		experience_updated.emit(current_experience, target_experience)
 		level_up.emit(current_level)
+
+
+func experience_growth() -> int:
+	if crypt_progression:
+		return CryptPacing.experience_growth(current_level)
+	if canyon_progression:
+		return CanyonPacing.experience_growth(current_level)
+	return TARGET_EXPERIENCE_GROWTH

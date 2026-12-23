@@ -37,13 +37,11 @@ func _draw():
 		var label_width := VERSION_FONT.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
 		draw_string(VERSION_FONT, Vector2(viewport.x - label_width - 12, viewport.y - position.y - 7), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("e9cdb6b5"))
 	if levels_open:
-		centered_text("CHOOSE ARENA", 144, 91, 30, GOLD, 3)
-		divider(144, 110, 92)
-		centered_text("WHERE WILL YOU FIGHT?", 144, 134, 15, IVORY)
-		button_back(41, 151, 207, 45, true)
-		centered_text("Open desert / 5 min", 144, 211, 15, IVORY)
-		button_back(41, 222, 207, 45, true)
-		centered_text("Burial chamber / 10 min", 144, 282, 15, IVORY)
+		centered_text("CHOOSE ARENA", 144, 55, 30, GOLD, 3)
+		divider(144, 70, 92)
+		button_back(41, 82, 207, 38, true)
+		button_back(41, 153, 207, 38, true)
+		button_back(41, 224, 207, 38, true)
 		button_back(41, 296, 207, 29)
 	elif settings_open:
 		centered_text("SETTINGS", 144, 84, 41, GOLD, 4)

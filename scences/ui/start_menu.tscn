@@ -98,22 +98,33 @@ theme = ExtResource("7_theme")
 [node name="DesertButton" parent="UILayer/LevelControls" instance=ExtResource("6_button")]
 layout_mode = 0
 focus_neighbor_top = NodePath("../BackButton")
-focus_neighbor_bottom = NodePath("../CryptButton")
+focus_neighbor_bottom = NodePath("../CanyonButton")
 offset_left = 41.0
-offset_top = 151.0
+offset_top = 82.0
 offset_right = 248.0
-offset_bottom = 196.0
+offset_bottom = 120.0
 theme_type_variation = &"RelicPrimary"
 text = "SUN COURT"
 
-[node name="CryptButton" parent="UILayer/LevelControls" instance=ExtResource("6_button")]
+[node name="CanyonButton" parent="UILayer/LevelControls" instance=ExtResource("6_button")]
 layout_mode = 0
 focus_neighbor_top = NodePath("../DesertButton")
+focus_neighbor_bottom = NodePath("../CryptButton")
+offset_left = 41.0
+offset_top = 153.0
+offset_right = 248.0
+offset_bottom = 191.0
+theme_type_variation = &"RelicPrimary"
+text = "EMBER CANYON"
+
+[node name="CryptButton" parent="UILayer/LevelControls" instance=ExtResource("6_button")]
+layout_mode = 0
+focus_neighbor_top = NodePath("../CanyonButton")
 focus_neighbor_bottom = NodePath("../BackButton")
 offset_left = 41.0
-offset_top = 222.0
+offset_top = 224.0
 offset_right = 248.0
-offset_bottom = 267.0
+offset_bottom = 262.0
 theme_type_variation = &"RelicPrimary"
 text = "ROYAL CRYPT"
 

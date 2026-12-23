@@ -14,6 +14,7 @@ func _ready():
 	var main = get_tree().current_scene
 	if main:
 		panorama.crypt = is_instance_valid(main.get("crypt"))
+		panorama.canyon = is_instance_valid(main.get("canyon"))
 		var timer_manager = main.get_node_or_null("ArenaTimeManager")
 		var xp_manager = main.get_node_or_null("ExperienceManager")
 		if timer_manager:

@@ -3,6 +3,7 @@ extends "res://scences/ui/relic_hud.gd"
 ## Pixel-art Sun Court panorama, shared by both run outcomes.
 var victory := true
 var crypt := false
+var canyon := false
 var stats := ["00:00", "0", "0"]
 
 func star(x, y, color):
@@ -46,7 +47,7 @@ func _draw():
 				box(x + side * 4, 148 - height, 2, height - 18, "72404a")
 
 	centered_text("VICTORY" if victory else "DEFEAT", 320, 163, 44, GOLD if victory else "ff997a", 7)
-	centered_text(("Royal Crypt secured." if victory else "Lost in the Royal Crypt.") if crypt else ("Sun Court stands." if victory else "Sun Court has fallen."), 320, 186, 18, IVORY)
+	centered_text(result_subtitle(), 320, 186, 18, IVORY)
 	for side in [-1, 1]:
 		box(320 + side * 126 - 43, 180, 86, 1, COPPER)
 		diamond(320 + side * 79, 180, 3, GOLD)
@@ -71,6 +72,14 @@ func _draw():
 	bevel(326, y, width, 36, INK)
 	bevel(328, y + 2, width - 4, 32, "9b6448", 4)
 	bevel(330, y + 4, width - 8, 28, "452d40", 3)
+
+func result_subtitle() -> String:
+	if crypt:
+		return "Royal Crypt secured." if victory else "Lost in the Royal Crypt."
+	if canyon:
+		return "Ember Canyon secured." if victory else "Lost in Ember Canyon."
+	return "Sun Court stands." if victory else "Sun Court has fallen."
+
 
 func draw_crypt_header():
 	# Keep the doorway above the VICTORY/DEFEAT title row.

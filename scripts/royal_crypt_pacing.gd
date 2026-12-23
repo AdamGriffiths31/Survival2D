@@ -49,7 +49,7 @@ static func flank_chance(_elapsed: float) -> float:
 	return 0.0
 
 
-static func enemy_weights(elapsed: float, wizard_alive: int, brute_alive: int) -> Vector3i:
+static func enemy_weights(elapsed: float, wizard_alive: int, brute_alive: int, _horde := false) -> Vector3i:
 	var weights := Vector3i(100, 0, 0)
 	if elapsed >= 510.0:
 		weights = Vector3i(40, 40, 20)

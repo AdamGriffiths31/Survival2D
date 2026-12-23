@@ -3,9 +3,11 @@ extends Node
 const TouchMode = preload("res://scripts/touch_mode.gd")
 const TouchControls = preload("res://scences/ui/touch_controls.gd")
 const CryptPacing = preload("res://scripts/royal_crypt_pacing.gd")
+const CanyonPacing = preload("res://scripts/ember_canyon_pacing.gd")
 
 @export var end_screen_scene: PackedScene
 var crypt: RoyalCryptArena
+var canyon: EmberCanyonArena
 
 var touch_controls: CanvasLayer
 var run_finished := false
@@ -17,9 +19,12 @@ var boss_retry := 0.0
 
 func _ready():
 	crypt = get_node_or_null("RoyalCryptArena") as RoyalCryptArena
+	canyon = get_node_or_null("EmberCanyonArena") as EmberCanyonArena
 	MusicPlayer.set_crypt_theme(is_instance_valid(crypt))
 	if is_instance_valid(crypt):
 		configure_crypt()
+	elif is_instance_valid(canyon):
+		configure_canyon()
 	else:
 		configure_sun_court_camera()
 	$%Player.health_component.died.connect(on_player_died)
@@ -58,27 +63,42 @@ func configure_sun_court_camera() -> void:
 	camera.limit_top = int(floor(top_left.y)) - EDGE_MARGIN
 	camera.limit_right = int(ceil(bottom_right.x)) + EDGE_MARGIN
 	camera.limit_bottom = int(ceil(bottom_right.y)) + EDGE_MARGIN
+	var navigation := SunCourtNavigation.new()
+	navigation.name = "SunCourtNavigation"
+	add_child(navigation)
+	navigation.configure(tilemap, get_node_or_null("Desert"), Rect2(top_left, bottom_right - top_left))
 
 
 func configure_crypt() -> void:
 	$ArenaTimeManager.configure_duration(CryptPacing.DURATION)
 	$EnemyManager.configure_crypt(crypt)
 	$ExperienceManager.crypt_progression = true
-	$%Player.global_position = crypt.PLAYER_START
+	configure_bounded_camera(crypt.BOUNDS, crypt.PLAYER_START)
+
+
+func configure_canyon() -> void:
+	$ArenaTimeManager.configure_duration(CanyonPacing.DURATION)
+	$EnemyManager.configure_canyon(canyon)
+	$ExperienceManager.canyon_progression = true
+	configure_bounded_camera(canyon.BOUNDS, canyon.PLAYER_START)
+
+
+func configure_bounded_camera(bounds: Rect2, spawn: Vector2) -> void:
+	$%Player.global_position = spawn
 	var camera: Camera2D = $GameCamera
-	camera.limit_left = int(crypt.BOUNDS.position.x)
-	camera.limit_right = int(crypt.BOUNDS.end.x)
-	camera.limit_top = int(crypt.BOUNDS.position.y)
-	camera.limit_bottom = int(crypt.BOUNDS.end.y)
-	camera.global_position = $%Player.global_position
+	camera.limit_left = int(bounds.position.x)
+	camera.limit_right = int(bounds.end.x)
+	camera.limit_top = int(bounds.position.y)
+	camera.limit_bottom = int(bounds.end.y)
+	camera.global_position = spawn
 	camera.reset_smoothing()
-	get_viewport().size_changed.connect(fit_crypt_camera)
-	fit_crypt_camera()
+	get_viewport().size_changed.connect(fit_bounded_camera)
+	fit_bounded_camera()
 
 
-func fit_crypt_camera() -> void:
+func fit_bounded_camera() -> void:
 	var viewport := get_viewport().get_visible_rect().size
-	var bounds := crypt.BOUNDS.size
+	var bounds := crypt.BOUNDS.size if is_instance_valid(crypt) else canyon.BOUNDS.size
 	var fit := maxf(1.0, maxf(viewport.x / bounds.x, viewport.y / bounds.y))
 	$GameCamera.zoom = Vector2.ONE * fit
 
@@ -88,7 +108,10 @@ func begin_clearance():
 		return
 	clearance_active = true
 	$EnemyManager.stop_spawning()
-	try_spawn_boss()
+	if is_instance_valid(canyon):
+		$EnemyManager.start_final_horde()
+	else:
+		try_spawn_boss()
 
 
 func try_spawn_boss():
@@ -100,11 +123,17 @@ func try_spawn_boss():
 func _process(delta):
 	if not clearance_active or run_finished:
 		return
-	if not boss_arrived:
-		boss_retry -= delta
-		if boss_retry <= 0:
-			try_spawn_boss()
-	if boss_arrived and not $EnemyManager.has_living_enemies():
+	if is_instance_valid(canyon):
+		if not $EnemyManager.final_horde_complete():
+			return
+	else:
+		if not boss_arrived:
+			boss_retry -= delta
+			if boss_retry <= 0:
+				try_spawn_boss()
+		if not boss_arrived:
+			return
+	if not $EnemyManager.has_living_enemies():
 		# A simultaneous lethal hit takes precedence over an empty arena.
 		var player = get_tree().get_first_node_in_group("player")
 		finish_run(player == null or player.health_component.current_health <= 0)
