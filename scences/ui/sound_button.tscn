@@ -15,4 +15,5 @@ text = "Sound Button"
 script = ExtResource("1_b4l4g")
 
 [node name="RandomStreamPlayerComponent" parent="." instance=ExtResource("2_nk6p2")]
+volume_db = -12.0
 streams = Array[AudioStream]([ExtResource("3_pharo"), ExtResource("4_y4bit"), ExtResource("5_ynig7"), ExtResource("6_ln71k"), ExtResource("7_k3lgl")])

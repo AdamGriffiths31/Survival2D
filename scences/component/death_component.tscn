@@ -97,5 +97,6 @@ interpolate = false
 process_material = SubResource("ParticleProcessMaterial_jme3p")
 
 [node name="HitRandomAudioPlayerComponent" parent="." instance=ExtResource("3_5nk21")]
+volume_db = -18.0
 max_distance = 300.0
 streams = Array[AudioStream]([ExtResource("4_wv6qv"), ExtResource("5_qjee4"), ExtResource("6_scxb8"), ExtResource("7_foyhd"), ExtResource("8_phoc8")])

@@ -26,4 +26,5 @@ shape = SubResource("CircleShape2D_1trkc")
 texture = ExtResource("1_xlqqc")
 
 [node name="RandomStreamPlayer2DComponent" parent="." instance=ExtResource("3_d7h7k")]
+volume_db = -11.0
 streams = Array[AudioStream]([ExtResource("4_d1y2j"), ExtResource("5_f6wkc"), ExtResource("6_thcu5"), ExtResource("7_js8ud"), ExtResource("8_rtxe3")])
