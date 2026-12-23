@@ -203,6 +203,7 @@ _data = {
 [node name="AbilityUpgradeCard" type="Control" groups=["upgrade_card"]]
 custom_minimum_size = Vector2(196, 249)
 pivot_offset = Vector2(98, 124)
+focus_mode = 2
 script = ExtResource("1_kkrn6")
 
 [node name="HoverPlayerComponent" parent="." instance=ExtResource("2_k0rsq")]

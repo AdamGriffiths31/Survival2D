@@ -44,6 +44,35 @@ func set_ability_upgrades(upgrades: Array[AbilityUpgrade], current: Dictionary =
 		card_instance.play_in(delay)
 		card_instance.selected.connect(on_upgrade_selected.bind(upgrade))
 		delay += 0.2
+	call_deferred("_focus_first_card")
+
+
+func _focus_first_card() -> void:
+	var cards := card_container.get_children()
+	if cards.is_empty():
+		return
+	for i in cards.size():
+		var card: Control = cards[i]
+		if i > 0:
+			card.focus_neighbor_left = cards[i - 1].get_path()
+		if i < cards.size() - 1:
+			card.focus_neighbor_right = cards[i + 1].get_path()
+	cards[0].grab_focus()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if closing:
+		return
+	var cards := card_container.get_children()
+	if event is InputEventKey and event.pressed and not event.echo:
+		var index := -1
+		if event.keycode == KEY_1 or event.keycode == KEY_KP_1:
+			index = 0
+		elif event.keycode == KEY_2 or event.keycode == KEY_KP_2:
+			index = 1
+		if index >= 0 and index < cards.size():
+			cards[index].select_card()
+			get_viewport().set_input_as_handled()
 		
 func on_upgrade_selected(upgrade: AbilityUpgrade):
 	if closing:
