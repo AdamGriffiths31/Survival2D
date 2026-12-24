@@ -2,24 +2,11 @@ extends "res://test/helpers/arena_fixture.gd"
 
 const Catalog := preload("res://scripts/upgrade_catalog.gd")
 const UpgradeCard := preload("res://scences/ui/ability_upgrade_card.gd")
-const BUSES := ["music", "sfx"]
-var saved_audio := {}
 var temporary_settings := ""
-
-
-func before_each() -> void:
-	for title: String in BUSES:
-		var bus := AudioServer.get_bus_index(title)
-		saved_audio[title] = [AudioServer.get_bus_volume_db(bus), AudioServer.is_bus_mute(bus)]
 
 
 func after_each() -> void:
 	await super.after_each()
-	for title: String in saved_audio:
-		var bus := AudioServer.get_bus_index(title)
-		AudioServer.set_bus_volume_db(bus, saved_audio[title][0])
-		AudioServer.set_bus_mute(bus, saved_audio[title][1])
-	saved_audio.clear()
 	if not temporary_settings.is_empty() and FileAccess.file_exists(temporary_settings):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(temporary_settings))
 	temporary_settings = ""

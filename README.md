@@ -26,15 +26,15 @@ This project showcases gameplay programming, character progression systems, and 
 
 GUT 9.4.0 is vendored in `addons/gut/`. Tests are grouped by feature inside `test/unit/` (rules and values) and `test/integration/` (real scenes, input and physics). Shared setup lives in `test/helpers/`. Weapon tests use a controlled arena with normal spawning and unrelated attacks disabled.
 
-Godot 4.4 is required. From the project root:
+Godot 4.4 and Python 3 are required. From the project root:
 
 ```bash
-GODOT=/path/to/godot ./test/run_tests.sh
+GODOT=/path/to/godot PYTHON=python3 ./test/run_tests.sh
 ```
 
-The script imports the project, then runs the unit tests and the integration tests. Pause, key, and focus checks inject input, which reaches the game under Godot 4.4 `--headless`. Touch focus-loss and Android Back are covered in the integration tests. A final launch with `--touch-controls` checks that the flag turns touch mode on. GUT treats that flag as an unknown option, so the flag check runs outside GUT.
+The runner imports the project, runs the feature-based GUT unit and integration suites at a fixed 60 FPS, checks actual viewport-dispatched desktop and touch input, and runs seeded full games in all three arenas. A natural defeat is valid in a full-game smoke test; victory must meet the real clearance conditions.
 
-A run fails if Godot exits non-zero, if the log contains a script error, or if either suite has no passing tests or assertions. Godot 4.4 can require a second import on a clean checkout; the runner retries only the known custom-theme bootstrap error. Tests run at a fixed 60 FPS. Pending issue placeholders run no assertions and do not count as passing tests. Test-only resources are excluded from Android exports.
+Each GUT run writes JUnit XML under `tmp/logs/`. The runner compares executed test identities against the source inventory, rejects pending or assertion-free tests, and rejects runtime errors except exact known Godot 4.4 import/teardown diagnostics. The GitHub Actions workflow runs the suite on PRs and main pushes. Test-only resources are excluded from Android exports.
 
 ## Gameplay
 

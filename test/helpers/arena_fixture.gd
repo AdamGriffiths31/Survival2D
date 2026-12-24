@@ -7,6 +7,31 @@ const ROYAL_CRYPT := "res://scences/main/royal_crypt_main.tscn"
 const MENU := "res://scences/ui/start_menu.tscn"
 
 
+const FixtureFrameBudget := preload("res://scripts/interface_frame_budget.gd")
+const FIXTURE_SCENES := [SUN_COURT, EMBER_CANYON, ROYAL_CRYPT, MENU]
+var fixture_audio: Array[Vector2] = []
+var fixture_window: Dictionary = {}
+var fixture_fps := 0
+var fixture_quit_on_back := true
+var fixture_crypt_music := false
+
+
+func before_each() -> void:
+	var window := get_tree().root
+	fixture_window = {
+		"size": window.size, "min_size": window.min_size,
+		"content_scale_size": window.content_scale_size,
+		"content_scale_mode": window.content_scale_mode,
+		"content_scale_aspect": window.content_scale_aspect,
+	}
+	fixture_fps = Engine.max_fps
+	fixture_quit_on_back = get_tree().quit_on_go_back
+	fixture_crypt_music = MusicPlayer.crypt_active
+	fixture_audio.clear()
+	for bus in AudioServer.bus_count:
+		fixture_audio.append(Vector2(AudioServer.get_bus_volume_db(bus), float(AudioServer.is_bus_mute(bus))))
+
+
 func after_each() -> void:
 	get_tree().paused = false
 	var scene := get_tree().current_scene
@@ -14,7 +39,44 @@ func after_each() -> void:
 		scene.queue_free()
 		get_tree().current_scene = null
 	await wait_idle_frames(2)
-	MusicPlayer.set_crypt_theme(false)
+
+	# Flush/release simulated input after removing the scene so held actions
+	# cannot move or interact with the next fixture.
+	Input.flush_buffered_events()
+	for action in InputMap.get_actions():
+		if Input.is_action_pressed(action):
+			Input.action_release(action)
+
+	# Detect product teardown bugs before restoring test-specific globals.
+	# Never forcibly reset FrameBudget holders or router transition flags.
+	assert_eq(FixtureFrameBudget.holders, 0, "Scene cleanup must release interface frame budgets")
+	assert_eq(Engine.max_fps, fixture_fps, "Scene cleanup must restore its previous FPS cap")
+	assert_eq(get_tree().quit_on_go_back, fixture_quit_on_back, "Scene cleanup must restore Android Back behavior")
+	assert_false(SceneRouter.is_busy(), "Fixture must not leave a pending scene transition")
+	var leaked: Array[String] = []
+	for child in get_tree().root.get_children():
+		if child.scene_file_path in FIXTURE_SCENES:
+			leaked.append(child.scene_file_path)
+	for group in ["player", "enemy", "arena_navigation", "foreground_layer", "entities_layer"]:
+		if not get_tree().get_nodes_in_group(group).is_empty():
+			leaked.append(group)
+	assert_true(leaked.is_empty(), "Gameplay nodes must leave the tree: %s" % str(leaked))
+	# Tests explicitly free their active scene rather than returning to the
+	# menu via SceneRouter, so drop only its restart resource after cleanup.
+	if not SceneRouter.is_busy():
+		SceneRouter.current_resource = null
+
+	var window := get_tree().root
+	window.min_size = fixture_window.min_size
+	window.content_scale_mode = fixture_window.content_scale_mode
+	window.content_scale_aspect = fixture_window.content_scale_aspect
+	window.content_scale_size = fixture_window.content_scale_size
+	window.size = fixture_window.size
+	get_tree().quit_on_go_back = fixture_quit_on_back
+	MusicPlayer.set_crypt_theme(fixture_crypt_music)
+	for bus in fixture_audio.size():
+		AudioServer.set_bus_volume_db(bus, fixture_audio[bus].x)
+		AudioServer.set_bus_mute(bus, bool(fixture_audio[bus].y))
 
 
 func load_scene(path: String) -> Node:

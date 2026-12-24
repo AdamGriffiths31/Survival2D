@@ -1,0 +1,57 @@
+name: Tests
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: Godot 4.4 tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Godot 4.4 stable
+        shell: bash
+        run: |
+          set -euo pipefail
+          engine_dir="$RUNNER_TEMP/godot"
+          mkdir -p "$engine_dir"
+          cd "$engine_dir"
+
+          binary=Godot_v4.4-stable_linux.x86_64
+          archive="$binary.zip"
+          curl --fail --location --silent --show-error --retry 3 --max-time 180 \
+            "https://github.com/godotengine/godot-builds/releases/download/4.4-stable/$archive" \
+            --output "$archive"
+
+          # Pinned from the official 4.4-stable SHA512-SUMS.txt release asset.
+          printf '%s  %s\n' \
+            '3d56a7698bdf7027e41e5e0a930b6b93f89a204eb95b9cd0b8ae25180231994029e211984863a5ebb59759b3e602ae1d042e745ab1b7cbbfeda62652c3936f60' \
+            "$archive" | sha512sum --check --strict
+          unzip -q "$archive"
+          install -m 0755 "$binary" "$engine_dir/godot"
+          "$engine_dir/godot" --version
+          python3 --version
+
+      - name: Run complete test suite
+        shell: bash
+        run: GODOT="$RUNNER_TEMP/godot/godot" PYTHON=python3 ./test/run_tests.sh
+
+      - name: Upload test logs and JUnit reports
+        if: ${{ always() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: godot-test-logs
+          path: tmp/logs/
+          if-no-files-found: warn
+          retention-days: 14

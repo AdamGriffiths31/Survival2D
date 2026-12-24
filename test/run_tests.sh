@@ -1,105 +1,111 @@
 #!/usr/bin/env bash
-# Run the Desert Survival GUT suite.
-# Unit and integration tests run headless at a fixed 60 FPS.
-# The touch-mode smoke test runs separately with --touch-controls.
-# Pause, key, and focus checks use injected input, which reaches the game under
-# Godot 4.4 --headless.
+# Run strict Desert Survival tests and smoke checks.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 GODOT_BIN="${GODOT:-godot}"
-LOG_DIR="${ROOT}/tmp/logs"
+PYTHON_BIN="${PYTHON:-}"
+LOG_DIR="$ROOT/tmp/logs"
+VALIDATOR="$ROOT/test/tools/validate_test_run.py"
 mkdir -p "$LOG_DIR"
 
 if ! command -v "$GODOT_BIN" >/dev/null 2>&1 && [[ ! -x "$GODOT_BIN" ]]; then
 	echo "Godot 4.4 was not found. Set GODOT to the Godot 4.4 binary." >&2
 	exit 1
 fi
+if [[ -z "$PYTHON_BIN" ]]; then
+	if command -v python3 >/dev/null 2>&1; then
+		PYTHON_BIN=python3
+	else
+		PYTHON_BIN=python
+	fi
+fi
+if ! command -v "$PYTHON_BIN" >/dev/null 2>&1 && [[ ! -x "$PYTHON_BIN" ]]; then
+	echo "Python 3 was not found. Set PYTHON to the Python 3 binary." >&2
+	exit 1
+fi
+
+"$PYTHON_BIN" -B -m unittest discover -s "$ROOT/test/tools" -p 'test_*.py'
 
 import_project() {
 	local log="$LOG_DIR/gut-import.log"
-	local errors='SCRIPT ERROR|Parse Error'
-	local cold_theme_error='^ERROR: res://resources/theme/theme\.tres:[0-9]+ - Parse Error: \[ext_resource\] referenced non-existent resource at: res://(assets/ui/ui\.png|resources/theme/Rockboxcond12\.ttf)\.'
-	timeout 120 "$GODOT_BIN" --headless --path "$ROOT" --import --log-file "$log" >/dev/null
-	# Godot 4.4 loads the custom theme before importing its textures/fonts
-	# on a clean checkout. Retry only this known bootstrap error; never
-	# suppress unrelated script or resource parse errors.
-	if grep -E -q "$errors" "$log"; then
-		if grep -E "$errors" "$log" | grep -Ev "$cold_theme_error"; then
-			echo "Unexpected import errors. See $log" >&2
-			exit 1
-		fi
+	local console="$LOG_DIR/gut-import-console.log"
+	local status=0
+	local validation=0
+	rm -f -- "$log" "$console"
+	timeout 120 "$GODOT_BIN" --headless --path "$ROOT" --import --log-file "$log" >"$console" 2>&1 || status=$?
+	if [[ "$status" -ne 0 ]]; then
+		cat "$console" >&2
+		return 1
+	fi
+	"$PYTHON_BIN" -B "$VALIDATOR" log --phase import-first "$log" "$console" || validation=$?
+	if [[ "$validation" -eq 2 ]]; then
 		log="$LOG_DIR/gut-import-retry.log"
-		timeout 120 "$GODOT_BIN" --headless --path "$ROOT" --import --log-file "$log" >/dev/null
-		if grep -E -q "$errors" "$log"; then
-			echo "Script errors after re-import. See $log" >&2
-			grep -E "$errors" "$log" >&2
-			exit 1
+		console="$LOG_DIR/gut-import-retry-console.log"
+		rm -f -- "$log" "$console"
+		timeout 120 "$GODOT_BIN" --headless --path "$ROOT" --import --log-file "$log" >"$console" 2>&1 || status=$?
+		if [[ "$status" -ne 0 ]]; then
+			cat "$console" >&2
+			return 1
 		fi
+		"$PYTHON_BIN" -B "$VALIDATOR" log --phase import-retry "$log" "$console"
+	elif [[ "$validation" -ne 0 ]]; then
+		return 1
 	fi
 }
 
 run_gut() {
-	local name="$1"
+	local suite="$1"
 	shift
-	local log="$LOG_DIR/${name}.log"
+	local name="gut-$suite"
+	local log="$LOG_DIR/$name.log"
+	local console="$LOG_DIR/$name-console.log"
+	local report="$LOG_DIR/$name.xml"
 	local status=0
-	timeout 120 "$GODOT_BIN" --headless --fixed-fps 60 --path "$ROOT" --log-file "$log" "$@" || status=$?
-	if grep -E -q "SCRIPT ERROR|Parse Error" "$log"; then
-		echo "Script errors in $log" >&2
-		grep -E "SCRIPT ERROR|Parse Error" "$log" >&2 || true
-		return 1
-	fi
-	local passing assertions
-	passing="$(awk '/^[[:space:]]*Passing[[:space:]]+/ { count=$2 } END { print count }' "$log")"
-	assertions="$(awk '/^Asserts[[:space:]]+/ { count=$2 } END { print count }' "$log")"
-	if [[ ! "$passing" =~ ^[1-9][0-9]*$ || ! "$assertions" =~ ^[1-9][0-9]*$ ]]; then
-		echo "No passing tests with assertions for $name. See $log" >&2
-		return 1
-	fi
-	if grep -q "Nothing was run" "$log"; then
-		echo "GUT reported that nothing ran for $name." >&2
-		return 1
-	fi
+	# Never accept reports left behind by a previous or interrupted run.
+	rm -f -- "$log" "$console" "$report"
+	timeout 180 "$GODOT_BIN" --headless --fixed-fps 60 --path "$ROOT" --log-file "$log" \
+		-s res://addons/gut/gut_cmdln.gd -gconfig= -ginclude_subdirs -gexit -gdisable_colors \
+		"-gjunit_xml_file=res://tmp/logs/$name.xml" "$@" >"$console" 2>&1 || status=$?
 	if [[ "$status" -ne 0 ]]; then
+		tail -n 100 "$console" >&2
 		echo "Godot exited $status for $name. See $log" >&2
 		return 1
 	fi
-	if grep -E -q '^[[:space:]]*Failing[[:space:]]+[1-9]' "$log"; then
-		echo "Failing tests in $name. See $log" >&2
+	local log_status=0
+	local report_status=0
+	"$PYTHON_BIN" -B "$VALIDATOR" log --phase runtime --marker "---- All tests passed! ----" "$log" "$console" || log_status=$?
+	# Expected source inventory is derived from the suite name, independently
+	# of GUT's command-line filters. Missing/pending/zero-assertion tests fail.
+	"$PYTHON_BIN" -B "$VALIDATOR" junit --root "$ROOT" --suite "$suite" "$report" || report_status=$?
+	[[ "$log_status" -eq 0 && "$report_status" -eq 0 ]]
+}
+
+run_smoke() {
+	local name="$1"
+	local marker="$2"
+	local seconds="$3"
+	shift 3
+	local log="$LOG_DIR/$name.log"
+	local console="$LOG_DIR/$name-console.log"
+	local status=0
+	rm -f -- "$log" "$console"
+	timeout "$seconds" "$GODOT_BIN" --headless --fixed-fps 60 --path "$ROOT" --log-file "$log" "$@" >"$console" 2>&1 || status=$?
+	if [[ "$status" -ne 0 ]]; then
+		tail -n 80 "$console" >&2
+		echo "Godot exited $status for $name. See $log" >&2
 		return 1
 	fi
-	echo "$name: $passing passing tests, $assertions assertions"
+	"$PYTHON_BIN" -B "$VALIDATOR" log --phase runtime --marker "$marker" "$log" "$console"
+	echo "$name: passed"
 }
 
 import_project
-
-run_gut gut-unit \
-	-s res://addons/gut/gut_cmdln.gd \
-	-gdir=res://test/unit \
-	-ginclude_subdirs \
-	-gexit \
-	-gdisable_colors
-
-run_gut gut-integration \
-	-s res://addons/gut/gut_cmdln.gd \
-	-gdir=res://test/integration \
-	-ginclude_subdirs \
-	-gexit \
-	-gdisable_colors
-
-touch_log="$LOG_DIR/touch-mode.log"
-touch_status=0
-timeout 60 "$GODOT_BIN" --headless --path "$ROOT" --log-file "$touch_log" \
-	-s res://test/touch_mode_check.gd -- --touch-controls || touch_status=$?
-if grep -E -q "SCRIPT ERROR|Parse Error" "$touch_log"; then
-	echo "Script errors in $touch_log" >&2
-	exit 1
-fi
-if [[ "$touch_status" -ne 0 ]] || ! grep -q "TOUCH_MODE_OK" "$touch_log"; then
-	echo "Touch mode check failed. See $touch_log" >&2
-	exit 1
-fi
-echo "touch-mode: enabled"
-
+run_gut unit -gdir=res://test/unit
+run_gut integration -gdir=res://test/integration
+run_smoke touch-mode TOUCH_MODE_OK 60 -s res://test/touch_mode_check.gd -- --touch-controls
+run_smoke input-dispatch INPUT_DISPATCH_OK 60 -s res://test/smoke/input_dispatch_check.gd -- --touch-controls
+for arena in sun canyon crypt; do
+	run_smoke "full-run-$arena" "FULL_RUN_OK $arena" 150 -s res://test/smoke/full_run_check.gd -- "--arena=$arena"
+done
 echo "All test runs passed."
