@@ -24,7 +24,7 @@ This project showcases gameplay programming, character progression systems, and 
 
 ## Tests
 
-GUT 9.4.0 is vendored in `addons/gut/`. Unit tests live in `test/unit/`, and scene tests live in `test/integration/`.
+GUT 9.4.0 is vendored in `addons/gut/`. Tests are grouped by feature inside `test/unit/` (rules and values) and `test/integration/` (real scenes, input and physics). Shared setup lives in `test/helpers/`. Weapon tests use a controlled arena with normal spawning and unrelated attacks disabled.
 
 Godot 4.4 is required. From the project root:
 
