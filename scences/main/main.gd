@@ -57,12 +57,21 @@ func configure_sun_court_camera() -> void:
 	var top_left := tilemap.to_global(tilemap.map_to_local(min_cell) - half)
 	var bottom_right := tilemap.to_global(tilemap.map_to_local(max_cell) + half)
 	var camera: Camera2D = $GameCamera
-	# Leave a small margin so the player stays above the XP bar at the south wall.
-	const EDGE_MARGIN := 48
-	camera.limit_left = int(floor(top_left.x)) - EDGE_MARGIN
-	camera.limit_top = int(floor(top_left.y)) - EDGE_MARGIN
-	camera.limit_right = int(ceil(bottom_right.x)) + EDGE_MARGIN
-	camera.limit_bottom = int(ceil(bottom_right.y)) + EDGE_MARGIN
+	# Keep the perimeter in view without showing the maroon exterior on
+	# the sides or north. The HUD needs a little extra room at the south
+	# wall, so cover only that visible margin with non-colliding sand.
+	const XP_MARGIN := 48
+	camera.limit_left = floori(top_left.x)
+	camera.limit_top = floori(top_left.y)
+	camera.limit_right = ceili(bottom_right.x)
+	camera.limit_bottom = ceili(bottom_right.y) + XP_MARGIN
+	var sand_cell := tilemap.local_to_map(tilemap.to_local(Vector2.ZERO))
+	var sand_source := tilemap.get_cell_source_id(0, sand_cell)
+	var sand_atlas := tilemap.get_cell_atlas_coords(0, sand_cell)
+	var margin_rows := ceili(float(XP_MARGIN) / tilemap.tile_set.tile_size.y)
+	for y in range(max_cell.y + 1, max_cell.y + 1 + margin_rows):
+		for x in range(min_cell.x, max_cell.x + 1):
+			tilemap.set_cell(0, Vector2i(x, y), sand_source, sand_atlas)
 	var navigation := SunCourtNavigation.new()
 	navigation.name = "SunCourtNavigation"
 	add_child(navigation)
