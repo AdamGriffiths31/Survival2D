@@ -22,20 +22,6 @@ This project showcases gameplay programming, character progression systems, and 
 - GDScript (Programming)
 - [GUT](https://github.com/bitwes/Gut) 9.4.0 for automated tests
 
-## Tests
-
-GUT 9.4.0 is vendored in `addons/gut/`. Tests are grouped by feature inside `test/unit/` (rules and values) and `test/integration/` (real scenes, input and physics). Shared setup lives in `test/helpers/`. Weapon tests use a controlled arena with normal spawning and unrelated attacks disabled.
-
-Godot 4.4 and Python 3 are required. From the project root:
-
-```bash
-GODOT=/path/to/godot PYTHON=python3 ./test/run_tests.sh
-```
-
-The runner imports the project, runs the feature-based GUT unit and integration suites at a fixed 60 FPS, checks actual viewport-dispatched desktop and touch input, and runs seeded full games in all three arenas. A natural defeat is valid in a full-game smoke test; victory must meet the real clearance conditions.
-
-Each GUT run writes JUnit XML under `tmp/logs/`. The runner compares executed test identities against the source inventory, rejects pending or assertion-free tests, and rejects runtime errors except exact known Godot 4.4 import/teardown diagnostics. Tests run locally; test-only resources are excluded from Android exports. See [test conventions](test/README.md) for focused runs and how to write new tests.
-
 ## Gameplay
 
 ![Desert Survival title screen](images/readme/start-menu.png)
