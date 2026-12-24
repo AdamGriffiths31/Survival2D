@@ -79,8 +79,6 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.physical_keycode == shortcut() and can_open():
 			set_aiming(not aiming)
-		elif aiming and event.keycode == KEY_ESCAPE:
-			set_aiming(false)
 		else:
 			return
 	elif aiming and event is InputEventMouseButton and event.pressed:
