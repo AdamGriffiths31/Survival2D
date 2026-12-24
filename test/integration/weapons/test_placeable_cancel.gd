@@ -117,3 +117,22 @@ func test_touch_placement_cancel_preserves_pause_ownership() -> void:
 	await tap_cancel()
 	assert_true(scene.get_node("PauseMenu").open)
 	assert_true(get_tree().paused)
+
+
+
+func test_right_click_cancels_either_desktop_preview_without_pausing() -> void:
+	var scene := await load_scene(SUN_COURT)
+	var ballista := await _unlock(scene, "ballista", "BallistaController")
+	var obelisk := await _unlock(scene, "obelisk", "ObeliskController")
+	for controller in [ballista, obelisk]:
+		await tap_key(controller.shortcut())
+		assert_true(controller.aiming)
+		var event := InputEventMouseButton.new()
+		event.button_index = MOUSE_BUTTON_RIGHT
+		event.pressed = true
+		controller._unhandled_input(event)
+		assert_false(controller.aiming)
+		assert_false(controller.preview.visible)
+		assert_null(controller.deployed)
+		assert_false(scene.get_node("PauseMenu").open)
+		assert_false(get_tree().paused)
