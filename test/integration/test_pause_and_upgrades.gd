@@ -52,16 +52,14 @@ func test_choosing_a_card_and_pressing_escape_immediately_keeps_pause_ownership(
 	assert_gt(cards.size(), 0)
 	cards[0].select_card()
 	await tap_cancel()
-	# The tree may be paused here, and a paused SceneTree timer would never finish.
-	await wait_idle_frames(20)
-	# The choice may finish, but Escape during the close must not resume play
-	# underneath an open pause menu or a still-pending upgrade.
-	if scene.get_node("PauseMenu").open:
-		assert_true(get_tree().paused)
-	elif scene.get_node("UpgradeManager").active_screen != null or scene.get_node("UpgradeManager").pending_levels > 0:
-		assert_true(get_tree().paused)
-	else:
-		assert_eq(scene.get_node("UpgradeManager").current_upgrades.size(), 1)
+	# Let the outgoing upgrade animation finish while the pause menu owns
+	# the pause. The fixture waits on physics ticks even when the game is paused.
+	var manager := scene.get_node("UpgradeManager")
+	await wait_for_condition(func(): return manager.active_screen == null)
+	assert_null(manager.active_screen, "The selected upgrade should finish closing")
+	assert_eq(manager.current_upgrades.size(), 1)
+	assert_true(scene.get_node("PauseMenu").open)
+	assert_true(get_tree().paused)
 
 
 func test_queued_level_up_focuses_a_card_on_the_next_screen() -> void:
@@ -70,18 +68,19 @@ func test_queued_level_up_focuses_a_card_on_the_next_screen() -> void:
 	var first := await wait_for_upgrade(scene)
 	assert_not_null(first)
 	assert_eq(scene.get_node("ExperienceManager").current_level, 2)
+	var manager := scene.get_node("UpgradeManager")
+	var first_id := first.get_instance_id()
 	var cards := first.get_node("%CardContainer").get_children()
 	cards[0].select_card()
-	var second: CanvasLayer = null
-	for _i in 40:
-		await wait_idle_frames(1)
-		var active = scene.get_node("UpgradeManager").active_screen
-		if active != null and active != first:
-			second = active
-			break
-	assert_not_null(second, "The second queued level-up should open")
-	await wait_idle_frames(3)
+	await wait_for_condition(func():
+		var active: CanvasLayer = manager.active_screen
+		return is_instance_valid(active) and active.get_instance_id() != first_id
+	)
+	var second: CanvasLayer = manager.active_screen
+	assert_true(is_instance_valid(second) and second.get_instance_id() != first_id,
+		"The second queued level-up should open")
+	await wait_idle_frames(2)
 	var focused := get_viewport().gui_get_focus_owner()
-	assert_not_null(focused, "The next upgrade screen should focus a card")
-	assert_true(focused.is_in_group("upgrade_card"))
+	assert_true(is_instance_valid(focused) and focused.is_in_group("upgrade_card"),
+		"The next upgrade screen should focus a card")
 	assert_true(get_tree().paused)

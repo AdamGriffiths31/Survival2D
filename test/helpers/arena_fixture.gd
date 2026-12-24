@@ -63,3 +63,15 @@ func wait_for_upgrade(scene: Node, timeout_frames := 30) -> CanvasLayer:
 			return manager.active_screen
 		await wait_idle_frames(1)
 	return null
+
+
+func wait_for_condition(condition: Callable, timeout_seconds := 2.0) -> bool:
+	# SceneTree physics_frame is emitted even when the game is paused.
+	# Count simulation time, not rendered frames, so animation waits work
+	# at different render rates and GUT's pausable timers cannot stall.
+	var ticks := ceili(timeout_seconds * Engine.physics_ticks_per_second)
+	for _i in ticks:
+		if condition.call():
+			return true
+		await get_tree().physics_frame
+	return condition.call()

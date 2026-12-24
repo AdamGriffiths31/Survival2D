@@ -1,6 +1,6 @@
 extends GutTest
-## Open issues from the main review. These stay pending so the suite does not
-## treat the current broken behaviour as correct.
+## Reported issues awaiting reproduction and regression coverage. These
+## placeholders run no assertions; pending results do not verify a bug.
 
 func test_escape_cancels_ballista_or_obelisk_aiming() -> void:
 	pending("Escape while aiming a Ballista or Obelisk opens pause and leaves aiming active.")
@@ -8,14 +8,6 @@ func test_escape_cancels_ballista_or_obelisk_aiming() -> void:
 
 func test_ember_canyon_end_screen_uses_canyon_art() -> void:
 	pending("Ember Canyon victory and defeat screens still draw the Sun Court desert panorama.")
-
-
-func test_bestiary_portraits_show_enemy_names() -> void:
-	pending("Bestiary portraits have no visible names.")
-
-
-func test_sword_damage_card_states_the_damage_curve() -> void:
-	pending("Sword Damage text says only \"Increased damage\".")
 
 
 func test_sun_court_camera_stays_inside_the_sand() -> void:

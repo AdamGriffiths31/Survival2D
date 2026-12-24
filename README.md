@@ -34,7 +34,7 @@ GODOT=/path/to/godot ./test/run_tests.sh
 
 The script imports the project, then runs the unit tests and the integration tests. Pause, key, and focus checks inject input, which reaches the game under Godot 4.4 `--headless`. Touch focus-loss and Android Back are covered in the integration tests. A final launch with `--touch-controls` checks that the flag turns touch mode on. GUT treats that flag as an unknown option, so the flag check runs outside GUT.
 
-A run fails if Godot exits non-zero, if the log contains a script error, or if a pass executes no tests. Known open issues are marked pending and do not fail the run.
+A run fails if Godot exits non-zero, if the log contains a script error, or if either suite has no passing tests or assertions. Godot 4.4 can require a second import on a clean checkout; the runner retries only the known custom-theme bootstrap error. Tests run at a fixed 60 FPS. Pending issue placeholders run no assertions and do not count as passing tests. Test-only resources are excluded from Android exports.
 
 ## Gameplay
 
