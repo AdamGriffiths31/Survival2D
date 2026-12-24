@@ -7,6 +7,16 @@ GODOT_BIN="${GODOT:-godot}"
 PYTHON_BIN="${PYTHON:-}"
 LOG_DIR="$ROOT/tmp/logs"
 VALIDATOR="$ROOT/test/tools/validate_test_run.py"
+SUITE="${1:-all}"
+if [[ "$#" -gt 1 ]]; then
+	echo "Usage: $0 [all|unit|integration|smoke]" >&2
+	exit 2
+fi
+case "$SUITE" in
+	all|unit|integration|smoke) ;;
+	-h|--help) echo "Usage: $0 [all|unit|integration|smoke]"; exit 0 ;;
+	*) echo "Usage: $0 [all|unit|integration|smoke]" >&2; exit 2 ;;
+esac
 mkdir -p "$LOG_DIR"
 
 if ! command -v "$GODOT_BIN" >/dev/null 2>&1 && [[ ! -x "$GODOT_BIN" ]]; then
@@ -33,7 +43,7 @@ import_project() {
 	local status=0
 	local validation=0
 	rm -f -- "$log" "$console"
-	timeout 120 "$GODOT_BIN" --headless --path "$ROOT" --import --log-file "$log" >"$console" 2>&1 || status=$?
+	timeout 120 "$GODOT_BIN" --headless --path "$ROOT" --import --log-file "$log" </dev/null >"$console" 2>&1 || status=$?
 	if [[ "$status" -ne 0 ]]; then
 		cat "$console" >&2
 		return 1
@@ -43,7 +53,7 @@ import_project() {
 		log="$LOG_DIR/gut-import-retry.log"
 		console="$LOG_DIR/gut-import-retry-console.log"
 		rm -f -- "$log" "$console"
-		timeout 120 "$GODOT_BIN" --headless --path "$ROOT" --import --log-file "$log" >"$console" 2>&1 || status=$?
+		timeout 120 "$GODOT_BIN" --headless --path "$ROOT" --import --log-file "$log" </dev/null >"$console" 2>&1 || status=$?
 		if [[ "$status" -ne 0 ]]; then
 			cat "$console" >&2
 			return 1
@@ -66,7 +76,7 @@ run_gut() {
 	rm -f -- "$log" "$console" "$report"
 	timeout 180 "$GODOT_BIN" --headless --fixed-fps 60 --path "$ROOT" --log-file "$log" \
 		-s res://addons/gut/gut_cmdln.gd -gconfig= -ginclude_subdirs -gexit -gdisable_colors \
-		"-gjunit_xml_file=res://tmp/logs/$name.xml" "$@" >"$console" 2>&1 || status=$?
+		"-gjunit_xml_file=res://tmp/logs/$name.xml" "$@" </dev/null >"$console" 2>&1 || status=$?
 	if [[ "$status" -ne 0 ]]; then
 		tail -n 100 "$console" >&2
 		echo "Godot exited $status for $name. See $log" >&2
@@ -90,7 +100,7 @@ run_smoke() {
 	local console="$LOG_DIR/$name-console.log"
 	local status=0
 	rm -f -- "$log" "$console"
-	timeout "$seconds" "$GODOT_BIN" --headless --fixed-fps 60 --path "$ROOT" --log-file "$log" "$@" >"$console" 2>&1 || status=$?
+	timeout "$seconds" "$GODOT_BIN" --headless --fixed-fps 60 --path "$ROOT" --log-file "$log" "$@" </dev/null >"$console" 2>&1 || status=$?
 	if [[ "$status" -ne 0 ]]; then
 		tail -n 80 "$console" >&2
 		echo "Godot exited $status for $name. See $log" >&2
@@ -101,11 +111,17 @@ run_smoke() {
 }
 
 import_project
-run_gut unit -gdir=res://test/unit
-run_gut integration -gdir=res://test/integration
-run_smoke touch-mode TOUCH_MODE_OK 60 -s res://test/touch_mode_check.gd -- --touch-controls
-run_smoke input-dispatch INPUT_DISPATCH_OK 60 -s res://test/smoke/input_dispatch_check.gd -- --touch-controls
-for arena in sun canyon crypt; do
-	run_smoke "full-run-$arena" "FULL_RUN_OK $arena" 150 -s res://test/smoke/full_run_check.gd -- "--arena=$arena"
-done
-echo "All test runs passed."
+if [[ "$SUITE" == all || "$SUITE" == unit ]]; then
+	run_gut unit -gdir=res://test/unit
+fi
+if [[ "$SUITE" == all || "$SUITE" == integration ]]; then
+	run_gut integration -gdir=res://test/integration
+fi
+if [[ "$SUITE" == all || "$SUITE" == smoke ]]; then
+	run_smoke touch-mode TOUCH_MODE_OK 60 -s res://test/touch_mode_check.gd -- --touch-controls
+	run_smoke input-dispatch INPUT_DISPATCH_OK 60 -s res://test/smoke/input_dispatch_check.gd -- --touch-controls
+	for arena in sun canyon crypt; do
+		run_smoke "full-run-$arena" "FULL_RUN_OK $arena" 150 -s res://test/smoke/full_run_check.gd -- "--arena=$arena"
+	done
+fi
+echo "Requested test runs passed ($SUITE)."

@@ -34,7 +34,7 @@ GODOT=/path/to/godot PYTHON=python3 ./test/run_tests.sh
 
 The runner imports the project, runs the feature-based GUT unit and integration suites at a fixed 60 FPS, checks actual viewport-dispatched desktop and touch input, and runs seeded full games in all three arenas. A natural defeat is valid in a full-game smoke test; victory must meet the real clearance conditions.
 
-Each GUT run writes JUnit XML under `tmp/logs/`. The runner compares executed test identities against the source inventory, rejects pending or assertion-free tests, and rejects runtime errors except exact known Godot 4.4 import/teardown diagnostics. The GitHub Actions workflow runs the suite on PRs and main pushes. Test-only resources are excluded from Android exports.
+Each GUT run writes JUnit XML under `tmp/logs/`. The runner compares executed test identities against the source inventory, rejects pending or assertion-free tests, and rejects runtime errors except exact known Godot 4.4 import/teardown diagnostics. Tests run locally; test-only resources are excluded from Android exports. See [test conventions](test/README.md) for focused runs and how to write new tests.
 
 ## Gameplay
 

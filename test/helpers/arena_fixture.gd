@@ -49,10 +49,16 @@ func after_each() -> void:
 
 	# Detect product teardown bugs before restoring test-specific globals.
 	# Never forcibly reset FrameBudget holders or router transition flags.
-	assert_eq(FixtureFrameBudget.holders, 0, "Scene cleanup must release interface frame budgets")
-	assert_eq(Engine.max_fps, fixture_fps, "Scene cleanup must restore its previous FPS cap")
-	assert_eq(get_tree().quit_on_go_back, fixture_quit_on_back, "Scene cleanup must restore Android Back behavior")
-	assert_false(SceneRouter.is_busy(), "Fixture must not leave a pending scene transition")
+	# Report failures only: successful fixture checks must not turn a test
+	# with no behavioral assertions into a passing test.
+	if FixtureFrameBudget.holders != 0:
+		fail_test("Scene cleanup must release interface frame budgets")
+	if Engine.max_fps != fixture_fps:
+		fail_test("Scene cleanup must restore its previous FPS cap")
+	if get_tree().quit_on_go_back != fixture_quit_on_back:
+		fail_test("Scene cleanup must restore Android Back behavior")
+	if SceneRouter.is_busy():
+		fail_test("Fixture must not leave a pending scene transition")
 	var leaked: Array[String] = []
 	for child in get_tree().root.get_children():
 		if child.scene_file_path in FIXTURE_SCENES:
@@ -60,7 +66,8 @@ func after_each() -> void:
 	for group in ["player", "enemy", "arena_navigation", "foreground_layer", "entities_layer"]:
 		if not get_tree().get_nodes_in_group(group).is_empty():
 			leaked.append(group)
-	assert_true(leaked.is_empty(), "Gameplay nodes must leave the tree: %s" % str(leaked))
+	if not leaked.is_empty():
+		fail_test("Gameplay nodes must leave the tree: %s" % str(leaked))
 	# Tests explicitly free their active scene rather than returning to the
 	# menu via SceneRouter, so drop only its restart resource after cleanup.
 	if not SceneRouter.is_busy():
@@ -82,7 +89,9 @@ func after_each() -> void:
 func load_scene(path: String) -> Node:
 	get_tree().paused = false
 	var packed := load(path) as PackedScene
-	assert_not_null(packed, "Scene should load: %s" % path)
+	if packed == null:
+		fail_test("Scene should load: %s" % path)
+		return null
 	var scene := packed.instantiate()
 	get_tree().root.add_child(scene)
 	get_tree().current_scene = scene
