@@ -18,6 +18,8 @@ godot --headless --fixed-fps 60 -s res://addons/gut/gut_cmdln.gd -gconfig= -gtes
 
 Individual GUT runs are useful for diagnosis; only the local runner independently validates complete suite reports and unexpected engine errors. Reports are under `tmp/logs/`. There is no GitHub Actions workflow.
 
+The smoke layer also exports the Android Debug resource pack with `--export-pack` and loads that pack headlessly. The check requires all 7 enemies, all 7 starting upgrades, all 6 upgrade guide paths, and one successful arena spawn. `--export-pack` does not need platform export templates; if a future preset does and the templates are missing, the runner skips only that pack check.
+
 ## Adding a test
 
 - Put deterministic rules and values in `unit/<feature>/test_*.gd`; use a fresh object or resource instead of a full arena whenever possible.

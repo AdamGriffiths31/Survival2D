@@ -17,22 +17,29 @@ static func _ensure() -> void:
 	if _loaded:
 		return
 	_loaded = true
-	var dir := DirAccess.open(FOLDER)
-	if dir == null:
-		return
-	dir.list_dir_begin()
-	var file_name := dir.get_next()
-	while file_name != "":
-		if not dir.current_is_dir() and file_name.ends_with(".tres"):
-			var data := load(FOLDER.path_join(file_name)) as EnemyData
-			if data != null and not data.id.is_empty():
-				_all.append(data)
-				_by_id[data.id] = data
-				if data.scene != null:
-					_by_scene[data.scene.resource_path] = data
-		file_name = dir.get_next()
-	dir.list_dir_end()
+	for file_name in _tres_files(FOLDER):
+		var data := load(FOLDER.path_join(file_name)) as EnemyData
+		if data != null and not data.id.is_empty():
+			_all.append(data)
+			_by_id[data.id] = data
+			if data.scene != null:
+				_by_scene[data.scene.resource_path] = data
 	_all.sort_custom(func(a: EnemyData, b: EnemyData) -> bool: return a.bestiary_order < b.bestiary_order)
+
+
+static func _tres_files(folder: String) -> PackedStringArray:
+	# Exported packs store resources as .tres.remap; list_directory returns the editor names.
+	var files: PackedStringArray = []
+	for entry in ResourceLoader.list_directory(folder):
+		var file_name := String(entry)
+		if file_name.ends_with("/"):
+			continue
+		if file_name.ends_with(".remap"):
+			file_name = file_name.trim_suffix(".remap")
+		if file_name.ends_with(".tres"):
+			files.append(file_name)
+	files.sort()
+	return files
 
 
 static func all() -> Array[EnemyData]:

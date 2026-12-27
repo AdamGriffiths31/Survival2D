@@ -27,20 +27,12 @@ static func _ensure() -> void:
 	if _loaded:
 		return
 	_loaded = true
-	var dir := DirAccess.open(FOLDER)
-	if dir == null:
-		return
-	dir.list_dir_begin()
-	var file_name := dir.get_next()
 	var upgrades: Array[AbilityUpgrade] = []
-	while file_name != "":
-		if not dir.current_is_dir() and file_name.ends_with(".tres"):
-			var upgrade := load(FOLDER.path_join(file_name)) as AbilityUpgrade
-			if upgrade != null and not upgrade.id.is_empty():
-				upgrades.append(upgrade)
-				_by_id[upgrade.id] = upgrade
-		file_name = dir.get_next()
-	dir.list_dir_end()
+	for file_name in _tres_files(FOLDER):
+		var upgrade := load(FOLDER.path_join(file_name)) as AbilityUpgrade
+		if upgrade != null and not upgrade.id.is_empty():
+			upgrades.append(upgrade)
+			_by_id[upgrade.id] = upgrade
 
 	LIGHTNING = _by_id.get("lightning")
 	BALLISTA = _by_id.get("ballista")
@@ -89,6 +81,21 @@ static func _ensure() -> void:
 			"summary_touch": owner.path_summary_touch,
 			"requirement": owner.path_requirement,
 		})
+
+
+static func _tres_files(folder: String) -> PackedStringArray:
+	# Exported packs store resources as .tres.remap; list_directory returns the editor names.
+	var files: PackedStringArray = []
+	for entry in ResourceLoader.list_directory(folder):
+		var file_name := String(entry)
+		if file_name.ends_with("/"):
+			continue
+		if file_name.ends_with(".remap"):
+			file_name = file_name.trim_suffix(".remap")
+		if file_name.ends_with(".tres"):
+			files.append(file_name)
+	files.sort()
+	return files
 
 
 static func by_id(id: String) -> AbilityUpgrade:
