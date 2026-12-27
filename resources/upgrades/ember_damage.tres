@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="AbilityUpgrade" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://resources/upgrades/ability_upgrade.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "ember_damage"
+max_quantity = 4
+name = "Ember Damage"
+description = "Increases burn damage by 1 per pulse."
+icon_tile = 17
+accent = Color(0.64, 0.27, 0.15, 1)
+card_family = "EMBER"
+card_effect = "Increased damage"
+path_id = "ember_trail"
+offer_weight = 8
+followup_order = 0
+guide_section = "shared"
+guide_order = 0

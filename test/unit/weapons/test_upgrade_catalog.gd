@@ -7,6 +7,7 @@ const PAIRS := {
 	"ballista": ["ballista_pierce", "ballista_mobile"],
 	"sword": ["sword_crescent", "sword_duelist"],
 	"obelisk": ["obelisk_deep", "obelisk_roaming"],
+	"ember_trail": ["ember_wildfire", "ember_lingering"],
 }
 
 
@@ -15,7 +16,7 @@ func _ids(resources: Array) -> Array:
 
 
 func test_initial_pool_contains_only_base_abilities() -> void:
-	assert_eq(_ids(Catalog.STARTING), ["lightning", "ballista", "axe", "sword_rate", "sword_damage", "player_speed", "obelisk"])
+	assert_eq(_ids(Catalog.STARTING), ["lightning", "ballista", "axe", "sword_rate", "sword_damage", "player_speed", "obelisk", "ember_trail"])
 
 
 func test_followups_are_specific_to_each_weapon() -> void:
@@ -27,6 +28,7 @@ func test_followups_are_specific_to_each_weapon() -> void:
 		"sword_rate": ["sword_crescent", "sword_duelist"],
 		"obelisk": ["obelisk_radius", "obelisk_deep", "obelisk_roaming"],
 		"player_speed": [],
+		"ember_trail": ["ember_damage", "ember_wildfire", "ember_lingering"],
 	}
 	for id: String in expected:
 		assert_eq(_ids(Catalog.followups_for(id)), expected[id], id)
@@ -55,6 +57,7 @@ func test_upgrade_max_ranks_and_weights_match_catalogue() -> void:
 		"sword_damage": [0, 10], "sword_rate": [10, 10], "sword_crescent": [1, 5], "sword_duelist": [1, 5],
 		"obelisk": [1, 10], "obelisk_radius": [3, 5], "obelisk_deep": [1, 5], "obelisk_roaming": [1, 5],
 		"player_speed": [2, 5],
+		"ember_trail": [1, 10], "ember_damage": [4, 8], "ember_wildfire": [1, 5], "ember_lingering": [1, 5],
 	}
 	for id: String in expected:
 		var upgrade: AbilityUpgrade = load("res://resources/upgrades/%s.tres" % id)

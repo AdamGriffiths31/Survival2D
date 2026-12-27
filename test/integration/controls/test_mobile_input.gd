@@ -138,7 +138,7 @@ func test_touch_ballista_rejects_invalid_position_then_confirms_valid_tap() -> v
 	assert_not_null(ballista.deployed)
 	assert_true(ballista.deployed.global_position.is_equal_approx(point))
 	assert_null(touch.placement)
-	assert_false(touch.placement_budget)
+	assert_false(touch.placement_active)
 	assert_false(get_tree().paused)
 	assert_eq(player.touch_movement, Vector2.ZERO)
 
@@ -202,7 +202,7 @@ func test_focus_loss_during_placement_transfers_pause_ownership() -> void:
 	touch.notification(NOTIFICATION_APPLICATION_FOCUS_OUT)
 	assert_null(touch.placement)
 	assert_false(ballista.aiming)
-	assert_false(touch.placement_budget)
+	assert_false(touch.placement_active)
 	assert_true(scene.get_node("PauseMenu").open)
 	assert_true(get_tree().paused)
 	touch.notification(NOTIFICATION_APPLICATION_FOCUS_IN)

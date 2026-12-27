@@ -33,7 +33,7 @@ func test_every_guide_card_renders_its_real_upgrade_paths_and_ranks() -> void:
 	menu.upgrades_button.pressed.emit()
 	await wait_idle_frames(1)
 	var guide = menu.upgrade_guide
-	var expected_names := ["Sword", "Axe", "Lightning Staff", "Ballista", "Sunstone Obelisk", "Movement"]
+	var expected_names := ["Sword", "Axe", "Lightning Staff", "Ballista", "Sunstone Obelisk", "Movement", "Ember Trail"]
 	var shared := [
 		["sword_damage", "sword_rate"],
 		["axe_damage"],
@@ -41,13 +41,14 @@ func test_every_guide_card_renders_its_real_upgrade_paths_and_ranks() -> void:
 		["ballista_damage", "ballista_rate", "ballista_range"],
 		["obelisk_radius"],
 		["player_speed"],
+		["ember_damage"],
 	]
 	var branches := [
 		["sword_crescent", "sword_duelist"], ["axe_size", "axe_twin"],
 		["lightning_static", "lightning_overcharge"], ["ballista_pierce", "ballista_mobile"],
-		["obelisk_deep", "obelisk_roaming"], [],
+		["obelisk_deep", "obelisk_roaming"], [], ["ember_wildfire", "ember_lingering"],
 	]
-	assert_eq(guide.cards.size(), 6)
+	assert_eq(guide.cards.size(), 7)
 	for i in expected_names.size():
 		assert_eq(guide.cards[i].text, expected_names[i])
 		guide.cards[i].pressed.emit()

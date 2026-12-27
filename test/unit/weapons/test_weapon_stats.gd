@@ -42,3 +42,10 @@ func test_obelisk_upgrade_curves() -> void:
 
 func test_player_speed_curve() -> void:
 	_assert_curve("player_speed", [90.0, 99.0, 108.0])
+
+func test_ember_trail_damage_and_specialization_values() -> void:
+	_assert_curve("ember_damage", [2.0, 3.0, 4.0, 5.0, 6.0])
+	assert_almost_eq(Stats.EMBER_RADIUS, 11.0, 0.0001)
+	assert_almost_eq(Stats.EMBER_LIFETIME, 2.4, 0.0001)
+	assert_almost_eq(Stats.EMBER_WILDFIRE_SCALE, 1.5, 0.0001)
+	assert_almost_eq(Stats.EMBER_LINGERING_LIFETIME, 4.0, 0.0001)

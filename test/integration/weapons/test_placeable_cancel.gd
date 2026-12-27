@@ -109,7 +109,7 @@ func test_touch_placement_cancel_preserves_pause_ownership() -> void:
 	assert_true(get_tree().paused)
 	await tap_cancel()
 	assert_null(touch.placement)
-	assert_false(touch.placement_budget)
+	assert_false(touch.placement_active)
 	assert_false(controller.aiming)
 	assert_false(controller.preview.visible)
 	assert_false(scene.get_node("PauseMenu").open)
