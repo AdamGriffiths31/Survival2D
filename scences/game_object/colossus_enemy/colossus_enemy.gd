@@ -17,6 +17,7 @@ var wave_radius := 0.0
 var wave_origin := Vector2.ZERO
 var wave_hit := false
 var gait := 0.0
+var telegraph_drawn := false
 @onready var sprite: Sprite2D = $Visuals/Sprite2D
 @onready var core: Node2D = $CoreGlow
 
@@ -49,8 +50,11 @@ func _physics_process(delta: float):
 			if phase_time >= RECOVERY_TIME:
 				state = State.CHASE
 				phase_time = 0.0
-	queue_redraw()
-	core.queue_redraw()
+	var telegraph := state != State.CHASE
+	if telegraph or telegraph_drawn:
+		queue_redraw()
+		core.queue_redraw()
+	telegraph_drawn = telegraph
 
 
 func advance_toward_player(player: CharacterBody2D, delta: float, speed_scale: float):

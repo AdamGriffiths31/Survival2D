@@ -8,11 +8,15 @@ class_name EnemyBody
 @onready var health_component: HealthComponent = $HealthComponent
 @onready var hurtbox_component: HurtboxComponent = $HurtboxComponent
 @onready var body_shape: CollisionShape2D = $CollisionShape2D
-@onready var hit_audio = $HitRandomAudioPlayerComponent
+var death_burst_texture: Texture2D
+
+const DEATH_EFFECT := preload("res://scences/component/death_component.tscn")
 
 
 func _ready() -> void:
 	hurtbox_component.hit.connect(on_hit)
+	health_component.died.connect(on_died)
+	death_burst_texture = $Visuals/Sprite2D.texture
 
 
 func _physics_process(delta: float) -> void:
@@ -32,4 +36,15 @@ func is_alive() -> bool:
 
 
 func on_hit() -> void:
-	hit_audio.play_random()
+	var pool := get_node_or_null("/root/SfxPool")
+	if pool != null:
+		pool.play_hit(global_position)
+
+
+func on_died() -> void:
+	var layer := get_tree().get_first_node_in_group("entities_layer")
+	if layer == null:
+		return
+	var effect := DEATH_EFFECT.instantiate() as Node2D
+	layer.add_child(effect)
+	effect.burst(death_burst_texture, global_position)

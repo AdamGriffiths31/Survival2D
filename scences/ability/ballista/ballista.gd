@@ -16,6 +16,9 @@ var hit_limit := 1
 var reload := 0.0
 var heading := -PI/4
 var scan_delay := 0.0
+var drawn_heading := INF
+var drawn_reload := INF
+var drawn_valid := false
 
 func _ready():
 	if preview:
@@ -38,7 +41,12 @@ func _physics_process(delta):
 	if scan_delay <= 0:
 		scan_delay = 0.08
 		track_enemy()
-	queue_redraw()
+	# The bolt kick is the only per-frame visual change while a shot recovers.
+	if heading != drawn_heading or reload != drawn_reload or valid != drawn_valid or reload > interval - 0.18:
+		drawn_heading = heading
+		drawn_reload = reload
+		drawn_valid = valid
+		queue_redraw()
 
 
 func track_enemy():

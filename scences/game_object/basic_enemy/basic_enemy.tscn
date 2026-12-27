@@ -6,14 +6,7 @@
 [ext_resource type="PackedScene" uid="uid://cl05b3yx57hks" path="res://scences/component/vial_drop_component.tscn" id="3_tlnee"]
 [ext_resource type="PackedScene" uid="uid://d8xjsja5opum" path="res://scences/component/velocity_component.tscn" id="4_iy637"]
 [ext_resource type="PackedScene" uid="uid://cncbfl1ljtrcu" path="res://scences/component/hurtbox_component.tscn" id="4_sggny"]
-[ext_resource type="PackedScene" uid="uid://dx0jnjkhur08p" path="res://scences/component/death_component.tscn" id="4_svco0"]
 [ext_resource type="PackedScene" uid="uid://cejos6yxw3h1y" path="res://scences/component/hit_flash_component.tscn" id="8_bwh6a"]
-[ext_resource type="PackedScene" uid="uid://dndjweya5hw1p" path="res://scences/component/random_stream_player_2d_component.tscn" id="9_2ohrs"]
-[ext_resource type="AudioStream" uid="uid://ldgpxeepmp7r" path="res://assets/audio/footstep_carpet_000.ogg" id="9_y7vuh"]
-[ext_resource type="AudioStream" uid="uid://bwvbuqhqpytek" path="res://assets/audio/footstep_carpet_001.ogg" id="11_h1lje"]
-[ext_resource type="AudioStream" uid="uid://chcnwwj6p2a7p" path="res://assets/audio/footstep_carpet_002.ogg" id="12_3lmcc"]
-[ext_resource type="AudioStream" uid="uid://ccxtyh15oenba" path="res://assets/audio/footstep_carpet_003.ogg" id="13_8rpra"]
-[ext_resource type="AudioStream" uid="uid://11vtbl36gi8r" path="res://assets/audio/footstep_carpet_004.ogg" id="14_k7uu1"]
 
 [sub_resource type="Animation" id="Animation_svco0"]
 length = 0.001
@@ -106,15 +99,6 @@ health_component = NodePath("../HealthComponent")
 [node name="HitFlashComponent" parent="." node_paths=PackedStringArray("health_component", "sprite") instance=ExtResource("8_bwh6a")]
 health_component = NodePath("../HealthComponent")
 sprite = NodePath("../Visuals/Sprite2D")
-
-[node name="DeathComponent" parent="." node_paths=PackedStringArray("health_component", "sprite") instance=ExtResource("4_svco0")]
-health_component = NodePath("../HealthComponent")
-sprite = NodePath("../Visuals/Sprite2D")
-
-[node name="HitRandomAudioPlayerComponent" parent="." instance=ExtResource("9_2ohrs")]
-volume_db = -16.0
-max_distance = 300.0
-streams = Array[AudioStream]([ExtResource("9_y7vuh"), ExtResource("11_h1lje"), ExtResource("12_3lmcc"), ExtResource("13_8rpra"), ExtResource("14_k7uu1")])
 
 [node name="HurtboxComponent" parent="." node_paths=PackedStringArray("health_component") instance=ExtResource("4_sggny")]
 health_component = NodePath("../HealthComponent")
