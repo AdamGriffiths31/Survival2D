@@ -30,6 +30,10 @@ const EXPECTED_CARDS := {
 	"obelisk_radius": [14, "OBELISK", "Larger slow field", ""],
 	"obelisk_deep": [15, "DEEP", "Stronger slow", "Locks Roaming Relic."],
 	"obelisk_roaming": [13, "ROAMING", "Relocatable relic", "Locks Deep Sands."],
+	"ember_trail": [16, "TRAIL", "Burning footsteps", ""],
+	"ember_damage": [17, "EMBER", "Increased damage", ""],
+	"ember_wildfire": [18, "WILDFIRE", "Wider flames", "Locks Lingering Embers."],
+	"ember_lingering": [19, "LINGER", "Longer-lasting flames", "Locks Wildfire."],
 }
 
 
@@ -46,7 +50,7 @@ func test_every_upgrade_resource_carries_its_card_copy() -> void:
 
 func test_guide_paths_and_synergy_links_come_from_resources() -> void:
 	var paths := Catalog.paths()
-	assert_eq(paths.map(func(path): return path.name), ["Sword", "Axe", "Lightning Staff", "Ballista", "Sunstone Obelisk", "Movement"])
+	assert_eq(paths.map(func(path): return path.name), ["Sword", "Axe", "Lightning Staff", "Ballista", "Sunstone Obelisk", "Movement", "Ember Trail"])
 	assert_eq(PathMap.information("sword").shared.map(func(upgrade): return upgrade.id), ["sword_damage", "sword_rate"])
 	assert_eq(PathMap.information("lightning").summary, "Chains lightning between enemies")
 	assert_eq(PathMap.information("ballista").summary, "Deployable turret  |  Q then click")

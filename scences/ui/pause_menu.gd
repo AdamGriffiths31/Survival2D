@@ -1,8 +1,6 @@
 extends CanvasLayer
 ## Escape pauses a run and offers Resume or Main menu.
 
-const FrameBudget = preload("res://scripts/interface_frame_budget.gd")
-
 @onready var resume_button: Button = $%ResumeButton
 @onready var menu_button: Button = $%MenuButton
 
@@ -57,7 +55,6 @@ func open_pause() -> void:
 	open = true
 	get_tree().paused = true
 	visible = true
-	FrameBudget.acquire()
 	resume_button.grab_focus()
 
 
@@ -66,7 +63,6 @@ func close_pause() -> void:
 		return
 	open = false
 	visible = false
-	FrameBudget.release()
 	# The upgrade screen may have closed while this overlay was open.
 	get_tree().paused = _upgrade_screen_open()
 	_restore_focus()
@@ -100,15 +96,8 @@ func _restore_focus() -> void:
 	get_viewport().gui_release_focus()
 
 
-func _exit_tree() -> void:
-	if open:
-		open = false
-		FrameBudget.release()
-
-
 func quit_to_menu() -> void:
 	if open:
 		open = false
 		visible = false
-		FrameBudget.release()
 	SceneRouter.return_to_menu()

@@ -23,6 +23,7 @@ var path_map: ScrollContainer
 var detail_top := 8.0
 var detail_height := 344.0
 var paths: Array = []
+var card_size := CARD_SIZE
 
 
 func _ready():
@@ -44,6 +45,11 @@ func _ready():
 	grid.add_theme_constant_override("v_separation", CARD_GAP)
 	gallery.add_child(grid)
 	paths = Catalog.paths()
+	if paths.size() > 6:
+		grid.columns = 4
+		card_size = Vector2(124, 116)
+		gallery.position = Vector2(34, 79)
+		gallery.size = Vector2(592, 253)
 	for i in paths.size():
 		var card := make_card(paths[i], i)
 		cards.append(card)
@@ -79,8 +85,8 @@ func card_style(fill: Color, border: Color, thickness: int) -> StyleBoxFlat:
 
 
 func make_card(path: Dictionary, index: int) -> Button:
-	var card := make_button(path.name, Rect2(Vector2.ZERO, CARD_SIZE), grid)
-	card.custom_minimum_size = CARD_SIZE
+	var card := make_button(path.name, Rect2(Vector2.ZERO, card_size), grid)
+	card.custom_minimum_size = card_size
 	card.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	card.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	var color: Color = path.color
@@ -101,14 +107,16 @@ func make_card(path: Dictionary, index: int) -> Button:
 func draw_gallery_card(card: Button, path: Dictionary) -> void:
 	var tile: int = path.icon
 	var region := Rect2(Vector2(tile % 4, floori(tile / 4.0)) * Vector2(196, 249) + Vector2(49, 17), Vector2(98, 87))
-	var icon := Rect2(7, 7, CARD_SIZE.x - 14, 84)
+	var compact := card_size.y < CARD_SIZE.y
+	var icon := Rect2((card_size.x - 74) / 2, 7, 74, 62) if compact else Rect2(7, 7, card_size.x - 14, 84)
 	card.draw_texture_rect_region(ATLAS, icon, region)
 	card.draw_rect(icon, path.color, false, 1)
-	card.draw_line(Vector2(12, 99), Vector2(CARD_SIZE.x - 12, 99), path.color)
+	var divider_y := 76.0 if compact else 99.0
+	card.draw_line(Vector2(12, divider_y), Vector2(card_size.x - 12, divider_y), path.color)
 	var labels: PackedStringArray = path.name.split(" ")
-	var baseline := 128.0 if labels.size() == 1 else 117.0
+	var baseline := (98.0 if labels.size() == 1 else 91.0) if compact else (128.0 if labels.size() == 1 else 117.0)
 	for label in labels:
-		card.draw_string(HEADING_FONT, Vector2(0, baseline), label, HORIZONTAL_ALIGNMENT_CENTER, CARD_SIZE.x, 13, IVORY)
+		card.draw_string(HEADING_FONT, Vector2(0, baseline), label, HORIZONTAL_ALIGNMENT_CENTER, card_size.x, 13, IVORY)
 		baseline += 17
 
 

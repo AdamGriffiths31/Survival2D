@@ -18,6 +18,10 @@ const SWORD_DUELIST_MIN_HEALTH := 20.0
 const SWORD_DAMAGE_BASE := 5.0
 const SWORD_DAMAGE_FIRST := 10.0
 const SWORD_DAMAGE_STEP := 6.0
+const EMBER_RADIUS := 11.0
+const EMBER_LIFETIME := 2.4
+const EMBER_WILDFIRE_SCALE := 1.5
+const EMBER_LINGERING_LIFETIME := 4.0
 const ENEMY_SPEED_RAMP_START := 30.0
 const STATS = {
 	"sword_damage": [SWORD_DAMAGE_BASE, SWORD_DAMAGE_STEP],
@@ -32,6 +36,7 @@ const STATS = {
 	"ballista_range": [150.0, 30.0],
 	"ballista_rate": [1.5, -0.2],
 	"obelisk_radius": [52.0, 10.0],
+	"ember_damage": [2.0, 1.0],
 }
 
 

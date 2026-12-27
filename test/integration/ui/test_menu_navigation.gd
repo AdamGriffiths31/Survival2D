@@ -16,7 +16,7 @@ func test_menu_opens_arenas_upgrades_bestiary_and_settings() -> void:
 	menu.upgrades_button.pressed.emit()
 	await wait_idle_frames(1)
 	assert_true(menu.upgrade_guide.visible)
-	assert_eq(menu.upgrade_guide.cards.size(), 6)
+	assert_eq(menu.upgrade_guide.cards.size(), 7)
 	await tap_cancel()
 	assert_true(menu.main_controls.visible)
 

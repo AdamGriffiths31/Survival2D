@@ -2,7 +2,6 @@ extends CanvasLayer
 
 signal upgrade_selected(upgrade: AbilityUpgrade)
 
-const FrameBudget = preload("res://scripts/interface_frame_budget.gd")
 
 @export var upgrade_card_scene: PackedScene
 @onready var card_container: HBoxContainer = $%CardContainer
@@ -10,15 +9,10 @@ const FrameBudget = preload("res://scripts/interface_frame_budget.gd")
 var closing := false
 
 func _ready():
-	FrameBudget.acquire()
 	get_tree().paused = true
 	get_tree().call_group("gameplay_hud", "hide")
 	$ColorRect.draw.connect(draw_header)
 	get_viewport().size_changed.connect($ColorRect.queue_redraw)
-
-func _exit_tree() -> void:
-	FrameBudget.release()
-
 
 func draw_header():
 	var gold = Color("ffca6a")

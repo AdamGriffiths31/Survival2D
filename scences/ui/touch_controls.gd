@@ -2,7 +2,6 @@ extends CanvasLayer
 ## Floating joystick and modal touch placement for deployable weapons.
 const HUD = preload("res://scences/ui/relic_hud.gd")
 const PlaceableController = preload("res://scences/ability/placeable_controller.gd")
-const FrameBudget = preload("res://scripts/interface_frame_budget.gd")
 const FONT = preload("res://resources/theme/fonts/DejaVuSans-Bold.ttf")
 const RADIUS := 38.0
 const DEADZONE := 8.0
@@ -18,7 +17,7 @@ var placement: PlaceableController
 var selected_point := false
 var previous_mouse_emulation := false
 var previous_quit_on_back := true
-var placement_budget := false
+var placement_active := false
 var ballista_label := ""
 var ballista_enabled := false
 var obelisk_label := ""
@@ -54,10 +53,10 @@ func blocked() -> bool:
 	return main.run_finished or pause_menu.open or upgrades.active_screen != null or upgrades.pending_levels > 0
 
 func _process(_delta: float) -> void:
-	if placement_budget and not is_instance_valid(placement):
+	if placement_active and not is_instance_valid(placement):
 		cancel_placement()
 	if blocked() or (get_tree().paused and not is_instance_valid(placement)):
-		if placement_budget:
+		if placement_active:
 			cancel_placement()
 		clear_movement()
 		art.visible = false
@@ -99,7 +98,7 @@ func _notification(what: int) -> void:
 		return
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
 		# Android Back acts like Escape, rather than terminating a live run.
-		if placement_budget:
+		if placement_active:
 			cancel_placement()
 		elif pause_menu.open:
 			pause_menu.close_pause()
@@ -115,7 +114,7 @@ func _exit_tree() -> void:
 	clear_movement()
 	Input.emulate_touch_from_mouse = previous_mouse_emulation
 	get_tree().quit_on_go_back = previous_quit_on_back
-	release_placement_budget()
+	placement_active = false
 
 func pause_bounds() -> Rect2:
 	return Rect2(get_viewport().get_visible_rect().size.x - 56, 8, 48, 42)
@@ -146,23 +145,16 @@ func begin_placement(node_name := "BallistaController") -> void:
 	placement.set_aiming(true)
 	placement.preview.hide()
 	get_tree().paused = true
-	FrameBudget.acquire()
-	placement_budget = true
+	placement_active = true
 	art.queue_redraw()
-
-func release_placement_budget() -> void:
-	if placement_budget:
-		placement_budget = false
-		FrameBudget.release()
-
 func cancel_placement() -> void:
-	if not placement_budget:
+	if not placement_active:
 		return
 	if is_instance_valid(placement):
 		placement.set_aiming(false)
 	placement = null
 	selected_point = false
-	release_placement_budget()
+	placement_active = false
 	art.queue_redraw()
 	if not blocked():
 		get_tree().paused = false

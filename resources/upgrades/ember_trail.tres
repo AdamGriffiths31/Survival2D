@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="Ability" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://resources/upgrades/ability.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scences/ability/ember_trail/ember_trail.tscn" id="2"]
+
+[resource]
+script = ExtResource("1")
+ability_controller_scene = ExtResource("2")
+id = "ember_trail"
+max_quantity = 1
+name = "Ember Trail"
+description = "Moving leaves burning sand that damages pursuing enemies."
+icon_tile = 16
+accent = Color(0.64, 0.27, 0.15, 1)
+card_family = "TRAIL"
+card_effect = "Burning footsteps"
+path_id = "ember_trail"
+offer_weight = 10
+starting = true
+starting_order = 7
+path_name = "Ember Trail"
+path_color = Color(1, 0.66, 0.37, 1)
+path_summary = "Leave burning sand as you move"
+path_requirement = "Unlock the weapon first"
+path_order = 6
+path_root_name = "Ember"

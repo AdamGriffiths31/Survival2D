@@ -1,6 +1,6 @@
 extends RefCounted
-## Avoid rendering paused or menu screens above 60 FPS. Nested screens
-## hold the same budget until the last one closes; combat keeps its cap.
+## Limit standalone menu and terminal result screens to 60 FPS.
+## Resume-capable gameplay overlays must not change the active run's cap.
 
 const INTERFACE_FPS := 60
 
