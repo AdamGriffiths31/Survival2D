@@ -43,6 +43,21 @@ func play_random(streams: Array[AudioStream], at: Vector2, volume_db: float, max
 	player.play()
 
 
+func stop_all() -> void:
+	for player in players:
+		player.stop()
+		player.stream = null
+	next_player = 0
+
+
+func playing_count() -> int:
+	var count := 0
+	for player in players:
+		if player.playing:
+			count += 1
+	return count
+
+
 func _claim() -> AudioStreamPlayer2D:
 	for player in players:
 		if not player.playing:

@@ -17,7 +17,8 @@ var reload := 0.0
 var heading := -PI/4
 var scan_delay := 0.0
 var drawn_heading := INF
-var drawn_reload := INF
+var drawn_kick := -1.0
+var drawn_loaded := false
 var drawn_valid := false
 
 func _ready():
@@ -41,10 +42,14 @@ func _physics_process(delta):
 	if scan_delay <= 0:
 		scan_delay = 0.08
 		track_enemy()
-	# The bolt kick is the only per-frame visual change while a shot recovers.
-	if heading != drawn_heading or reload != drawn_reload or valid != drawn_valid or reload > interval - 0.18:
+	# Reload itself ticks every frame. Only the drawn recoil, loaded pose,
+	# heading, and preview validity should request another redraw.
+	var kick := _kick()
+	var loaded := reload < 0.5
+	if heading != drawn_heading or kick != drawn_kick or loaded != drawn_loaded or valid != drawn_valid:
 		drawn_heading = heading
-		drawn_reload = reload
+		drawn_kick = kick
+		drawn_loaded = loaded
 		drawn_valid = valid
 		queue_redraw()
 
@@ -68,6 +73,10 @@ func track_enemy():
 	reload = interval
 
 
+func _kick() -> float:
+	return maxf(0.0, (reload - interval + 0.18) * 22.0)
+
+
 func _draw():
 	if preview:
 		var tint = Color("78ff9c") if valid else Color("ff4646")
@@ -83,7 +92,7 @@ func _draw():
 	draw_circle(PIVOT,8,INK)
 	draw_circle(PIVOT,6,Color("aa5936"))
 	draw_circle(PIVOT,4,BRASS)
-	var kick = maxf(0, (reload - interval + 0.18) * 22)
+	var kick = _kick()
 	draw_set_transform(PIVOT - Vector2.RIGHT.rotated(heading)*kick, heading)
 	draw_rect(Rect2(-12,-4,25,8),INK)
 	draw_rect(Rect2(-11,-2,22,4),Color("db8540"))
