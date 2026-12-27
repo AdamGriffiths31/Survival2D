@@ -35,6 +35,12 @@ func _ready():
 		add_child(touch_controls)
 
 
+func _exit_tree() -> void:
+	var pool := get_node_or_null("/root/SfxPool")
+	if pool != null:
+		pool.stop_all()
+
+
 func configure_sun_court_camera() -> void:
 	var tilemap := get_node_or_null("TileMap") as TileMap
 	if tilemap == null or tilemap.tile_set == null:

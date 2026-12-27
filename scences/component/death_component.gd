@@ -1,20 +1,10 @@
 extends Node2D
+## One-shot death burst. Spawned when an enemy dies, not kept on live enemies.
 
-@export var health_component: Node
-@export var sprite: Sprite2D
-
-func _ready():
-	$GPUParticles2D.texture = sprite.texture
-	health_component.died.connect(on_died)
-
-
-func on_died():
-	if owner == null || not owner is Node2D:
-		return
-	var spawn_position = owner.global_position
-	var entities = get_tree().get_first_node_in_group("entities_layer")
-	get_parent().remove_child(self)
-	entities.add_child(self)
-	global_position = spawn_position
+func burst(texture: Texture2D, at: Vector2) -> void:
+	global_position = at
+	$GPUParticles2D.texture = texture
 	$AnimationPlayer.play("default")
-	$HitRandomAudioPlayerComponent.play_random()
+	var pool := get_node_or_null("/root/SfxPool")
+	if pool != null:
+		pool.play_death(at)

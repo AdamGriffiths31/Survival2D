@@ -27,7 +27,7 @@ func begin_reform() -> void:
 	sprite.offset = Vector2(0,-5)
 	body_shape.position = Vector2(0,-3)
 	hurt_shape.position = Vector2(0,-4)
-	$DeathComponent/GPUParticles2D.texture = PILE
+	death_burst_texture = PILE
 	queue_redraw()
 
 func finish_reform() -> void:
@@ -37,7 +37,7 @@ func finish_reform() -> void:
 	sprite.offset = Vector2(0,-13)
 	body_shape.position = Vector2(0,-9)
 	hurt_shape.position = Vector2(0,-12)
-	$DeathComponent/GPUParticles2D.texture = STANDING
+	death_burst_texture = STANDING
 	velocity_component.invalidate_route()
 	mummy_health.restore_after_reform()
 	var player = velocity_component.get_player()

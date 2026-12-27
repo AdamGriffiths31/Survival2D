@@ -24,6 +24,7 @@ var attack_origin := Vector2.ZERO
 var attack_axis := Vector2.RIGHT
 var sigils: Array[Vector2] = []
 var gait := 0.0
+var telegraph_drawn := false
 @onready var sprite: Sprite2D = $Visuals/Sprite2D
 
 func _ready() -> void:
@@ -58,7 +59,10 @@ func _physics_process(delta: float) -> void:
 	face_movement()
 	gait += delta*speed
 	sprite.position.y = -roundf(absf(sin(gait*TAU*1.7)))
-	queue_redraw()
+	var telegraph := state != State.CHASE and not (state == State.RECOVERY and phase_time > WAVE_TIME)
+	if telegraph or telegraph_drawn:
+		queue_redraw()
+	telegraph_drawn = telegraph
 
 func begin_cast(player: Node2D) -> void:
 	state = State.WINDUP

@@ -89,6 +89,9 @@ func change_to(path: String, scene: PackedScene) -> void:
 		fail(path, ERR_CANT_OPEN)
 		return
 	var tree := get_tree()
+	var pool := get_node_or_null("/root/SfxPool")
+	if pool != null:
+		pool.stop_all()
 	var error := tree.change_scene_to_packed(scene)
 	if error != OK:
 		fail(path, error)
