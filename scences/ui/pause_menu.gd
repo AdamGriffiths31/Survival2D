@@ -36,6 +36,14 @@ func _unhandled_input(event: InputEvent) -> void:
 		touch.cancel_placement()
 		get_viewport().set_input_as_handled()
 		return
+	# Placement cancellation takes priority over opening the pause menu.
+	# Handle it here alongside touch placement, independent of node input order.
+	if not open:
+		for controller in get_tree().get_nodes_in_group("placeable_controllers"):
+			if controller.aiming:
+				controller.set_aiming(false)
+				get_viewport().set_input_as_handled()
+				return
 	if open:
 		close_pause()
 	else:

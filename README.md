@@ -20,6 +20,7 @@ This project showcases gameplay programming, character progression systems, and 
 
 - [Godot Engine](https://godotengine.org/) (Game development)
 - GDScript (Programming)
+- [GUT](https://github.com/bitwes/Gut) 9.4.0 for automated tests
 
 ## Gameplay
 
