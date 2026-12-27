@@ -4,19 +4,11 @@ extends "res://scences/ui/relic_hud.gd"
 signal closed
 
 const PathMap = preload("res://scences/ui/upgrade_path_map.gd")
+const Catalog = preload("res://scripts/upgrade_catalog.gd")
 const BUTTON = preload("res://scences/ui/sound_button.tscn")
 const THEME = preload("res://resources/theme/relic_menu.tres")
 const HEADING_FONT = preload("res://resources/theme/fonts/DejaVuSans-Bold.ttf")
 const DETAIL_COLOR = Color("e9cdb6")
-# One record per path. Adding another category automatically creates a card.
-const PATHS = [
-	{"id": "sword", "name": "Sword", "icon": 3, "color": Color("e0a5c5")},
-	{"id": "axe", "name": "Axe", "icon": 1, "color": Color("f4ab70")},
-	{"id": "lightning", "name": "Lightning Staff", "icon": 0, "color": TEAL},
-	{"id": "ballista", "name": "Ballista", "icon": 2, "color": Color("a1c9f5")},
-	{"id": "obelisk", "name": "Sunstone Obelisk", "icon": 13, "color": Color("c3a3ea")},
-	{"id": "movement", "name": "Movement", "icon": 6, "color": Color("b9d57a")},
-]
 const ATLAS = preload("res://assets/ui/desert_relics.png")
 const CARD_SIZE := Vector2(90, 151)
 const CARD_GAP := 8
@@ -30,6 +22,7 @@ var back_button: Button
 var path_map: ScrollContainer
 var detail_top := 8.0
 var detail_height := 344.0
+var paths: Array = []
 
 
 func _ready():
@@ -50,8 +43,9 @@ func _ready():
 	grid.add_theme_constant_override("h_separation", CARD_GAP)
 	grid.add_theme_constant_override("v_separation", CARD_GAP)
 	gallery.add_child(grid)
-	for i in PATHS.size():
-		var card := make_card(PATHS[i], i)
+	paths = Catalog.paths()
+	for i in paths.size():
+		var card := make_card(paths[i], i)
 		cards.append(card)
 	path_map = PathMap.new()
 	path_map.name = "PathMap"
@@ -119,12 +113,12 @@ func draw_gallery_card(card: Button, path: Dictionary) -> void:
 
 
 func open_path(index: int) -> void:
-	if index < 0 or index >= PATHS.size():
+	if index < 0 or index >= paths.size():
 		return
 	selected = index
 	last_selected = index
 	gallery.hide()
-	path_map.show_path(PATHS[index])
+	path_map.show_path(paths[index])
 	fit_detail_panel()
 	back_button.grab_focus()
 	queue_redraw()
@@ -179,7 +173,7 @@ func _draw():
 	plate(10, detail_top, 620, detail_height)
 	bevel(526, detail_top + 12, 90, 33, COPPER, 4)
 	bevel(528, detail_top + 14, 86, 29, INK, 3)
-	var path: Dictionary = PATHS[selected]
+	var path: Dictionary = paths[selected]
 	var icon := Rect2(25, detail_top + 10, 63, 37)
 	draw_texture_rect_region(ATLAS, icon, PathMap.icon_region(path.icon))
 	draw_rect(icon, path.color, false, 1)

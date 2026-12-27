@@ -51,32 +51,32 @@ static func door_count(elapsed: float, horde: bool) -> int:
 	return 1 if elapsed < 30.0 else (2 if elapsed < 150.0 else (3 if elapsed < 330.0 else 4))
 
 
-static func enemy_weights(elapsed: float, wizard_alive: int, brute_alive: int, horde := false) -> Vector3i:
-	var weights := Vector3i(100, 0, 0)
+static func enemy_weights(elapsed: float, wizard_alive: int, brute_alive: int, horde := false) -> Dictionary:
+	var weights := {"rat": 100, "wizard": 0, "brute": 0}
 	if elapsed >= 360.0:
-		weights = Vector3i(55, 30, 15)
+		weights = {"rat": 55, "wizard": 30, "brute": 15}
 	elif elapsed >= 270.0:
-		weights = Vector3i(60, 28, 12)
+		weights = {"rat": 60, "wizard": 28, "brute": 12}
 	elif elapsed >= 180.0:
-		weights = Vector3i(65, 25, 10)
+		weights = {"rat": 65, "wizard": 25, "brute": 10}
 	elif elapsed >= 90.0:
-		weights = Vector3i(75, 20, 5)
+		weights = {"rat": 75, "wizard": 20, "brute": 5}
 	elif elapsed >= 30.0:
-		weights = Vector3i(85, 15, 0)
+		weights = {"rat": 85, "wizard": 15, "brute": 0}
 	if horde:
 		# Only scheduled hordes gain wizard escorts; regular spawns remain rat-heavy.
 		var escort_share := 20 if elapsed < 90.0 else (25 if elapsed < 150.0 else (30 if elapsed < 270.0 else 35))
-		var extra := maxi(0, escort_share - weights.y)
-		weights.x -= extra
-		weights.y += extra
+		var extra := maxi(0, escort_share - int(weights.wizard))
+		weights.rat -= extra
+		weights.wizard += extra
 	var wizard_limit := 12 if elapsed < 90.0 else (18 if elapsed < 180.0 else (24 if elapsed < 330.0 else 28))
 	var brute_limit := 6 if elapsed < 150.0 else (10 if elapsed < 270.0 else 16)
 	if wizard_alive >= wizard_limit:
-		weights.x += weights.y
-		weights.y = 0
+		weights.rat += weights.wizard
+		weights.wizard = 0
 	if brute_alive >= brute_limit:
-		weights.x += weights.z
-		weights.z = 0
+		weights.rat += weights.brute
+		weights.brute = 0
 	return weights
 
 

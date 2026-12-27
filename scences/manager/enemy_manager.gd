@@ -6,25 +6,18 @@ const Pacing = preload("res://scripts/horde_pacing.gd")
 const CryptPacing = preload("res://scripts/royal_crypt_pacing.gd")
 const CanyonPacing = preload("res://scripts/ember_canyon_pacing.gd")
 const Stats = preload("res://scripts/combat_stats.gd")
-const COLOSSUS = preload("res://scences/game_object/colossus_enemy/colossus_enemy.tscn")
-const PHARAOH = preload("res://scences/game_object/pharaoh_enemy/pharaoh_enemy.tscn")
-const WRAITH = preload("res://scences/game_object/wraith_enemy/wraith_enemy.tscn")
-const MUMMY = preload("res://scences/game_object/mummy_enemy/mummy_enemy.tscn")
+const Enemies = preload("res://scripts/enemy_catalog.gd")
 const SPAWN_RADIUS = 380.0
 const MIN_SPAWN_DISTANCE = 155.0
 const EDGE_MARGIN = 28.0
 const RECYCLE_DISTANCE = 420.0
 
-@export var basic_enemy_scene: PackedScene
-@export var wizard_enemy_scene: PackedScene
-@export var brute_enemy_scene: PackedScene
 @export var arena_time_manager: Node
 
 @onready var timer = $Timer
 
 var enemy_table = WeightedTable.new()
-var current_weights := Vector3i.ZERO
-var current_mummy_weight := 0
+var current_weights := {}
 var pressure_rng := RandomNumberGenerator.new()
 var last_heading := Vector2.RIGHT
 var wave_heading := Vector2.RIGHT
@@ -55,7 +48,7 @@ func _ready() -> void:
 	pressure_rng.seed = randi()
 	wraith_rng.seed = pressure_rng.seed ^ 5179
 	wraith_spawn_at = wraith_rng.randf_range(45.0, 60.0)
-	update_enemy_table(Vector3i(100, 0, 0))
+	update_enemy_table({"rat": 100, "wizard": 0, "brute": 0})
 	timer.timeout.connect(on_timer_timeout)
 
 
@@ -101,8 +94,10 @@ func spawn_boss() -> CharacterBody2D:
 	var spot = bounded_arena.pick_boss_spawn(player) if is_instance_valid(bounded_arena) else find_boss_position(player)
 	if spot == null:
 		return null
-	var boss_scene := PHARAOH if is_instance_valid(crypt) else COLOSSUS
-	var boss = boss_scene.instantiate() as CharacterBody2D
+	var boss_data := Enemies.boss(is_instance_valid(crypt))
+	var boss = boss_data.scene.instantiate() as CharacterBody2D
+	if boss is EnemyBody:
+		boss.enemy_id = boss_data.id
 	var layer = get_tree().get_first_node_in_group("entities_layer") as Node2D
 	boss.position = layer.to_local(spot)
 	layer.add_child(boss)
@@ -201,7 +196,9 @@ func try_spawn_wraith(player: Node2D, elapsed: float):
 	if spot == null:
 		wraith_spawn_at = elapsed + 1.0
 		return
-	var wraith := WRAITH.instantiate() as EnemyBody
+	var wraith_data := Enemies.by_id("wraith")
+	var wraith := wraith_data.scene.instantiate() as EnemyBody
+	wraith.enemy_id = wraith_data.id
 	var layer = get_tree().get_first_node_in_group("entities_layer") as Node2D
 	wraith.position = layer.to_local(spot)
 	wraith_spawn_at = INF
@@ -216,46 +213,19 @@ func schedule_next_wraith():
 	wraith_spawn_at = arena_time_manager.get_time_elapsed() + wraith_rng.randf_range(interval.x, interval.y)
 
 
-func get_spawn_weights(elapsed: float, wizard_alive: int, brute_alive: int, horde := false) -> Vector3i:
-	if is_instance_valid(bounded_arena):
-		return pacing.enemy_weights(elapsed, wizard_alive, brute_alive, horde)
-	# Basic / wizard / brute, with progressively tougher mixes.
-	var weights := Vector3i(100, 0, 0)
-	if elapsed >= 225:
-		weights = Vector3i(40, 40, 20)
-	elif elapsed >= 150:
-		weights = Vector3i(45, 35, 20)
-	elif elapsed >= 90:
-		weights = Vector3i(55, 30, 15)
-	elif elapsed >= 45:
-		weights = Vector3i(65, 25, 10)
-	elif elapsed >= 20:
-		weights = Vector3i(80, 20, 0)
-
-	var wizard_limit = 20 if elapsed < 90 else (30 if elapsed < 150 else 35)
-	var brute_limit = 8 if elapsed < 90 else (12 if elapsed < 150 else (16 if elapsed < 225 else 20))
-	if wizard_alive >= wizard_limit:
-		weights.x += weights.y
-		weights.y = 0
-	if brute_alive >= brute_limit:
-		weights.x += weights.z
-		weights.z = 0
-	return weights
+func get_spawn_weights(elapsed: float, wizard_alive: int, brute_alive: int, horde := false) -> Dictionary:
+	return pacing.enemy_weights(elapsed, wizard_alive, brute_alive, horde)
 
 
-func update_enemy_table(weights: Vector3i, mummy_weight := 0) -> void:
-	if current_weights == weights and current_mummy_weight == mummy_weight:
+func update_enemy_table(weights: Dictionary) -> void:
+	if current_weights == weights:
 		return
-	current_weights = weights
-	current_mummy_weight = mummy_weight
-	weights.x -= mummy_weight
+	current_weights = weights.duplicate()
 	enemy_table.clear()
-	var scenes = [basic_enemy_scene, wizard_enemy_scene, brute_enemy_scene]
-	for i in 3:
-		if weights[i] > 0:
-			enemy_table.add_item(scenes[i], weights[i])
-	if mummy_weight > 0:
-		enemy_table.add_item(MUMMY, mummy_weight)
+	for id in weights:
+		var weight := int(weights[id])
+		if weight > 0:
+			enemy_table.add_item(Enemies.scene_for(id), weight)
 
 
 func living_enemies() -> Array[Node]:
@@ -280,9 +250,12 @@ func count_tough_enemies() -> Vector2i:
 func tough_counts(enemies: Array[Node]) -> Vector2i:
 	var living := Vector2i.ZERO
 	for enemy in enemies:
-		if enemy.scene_file_path == wizard_enemy_scene.resource_path:
+		var data := Enemies.for_enemy(enemy)
+		if data == null:
+			continue
+		if data.tough_slot == "wizard":
 			living.x += 1
-		elif enemy.scene_file_path == brute_enemy_scene.resource_path:
+		elif data.tough_slot == "brute":
 			living.y += 1
 	return living
 
@@ -384,7 +357,8 @@ func try_recycle(player: Node2D, enemies: Array[Node], direction: Vector2, leave
 	var farthest = RECYCLE_DISTANCE * RECYCLE_DISTANCE
 	var candidate: EnemyBody
 	for enemy in enemies:
-		if enemy.scene_file_path == WRAITH.resource_path or view.has_point(transform * enemy.global_position):
+		var data := Enemies.for_enemy(enemy)
+		if (data != null and data.recycle_exempt) or view.has_point(transform * enemy.global_position):
 			continue
 		var distance = enemy.global_position.distance_squared_to(player.global_position)
 		if distance > farthest:
@@ -467,20 +441,26 @@ func spawn_or_recycle(player: Node2D, elapsed: float, flank: bool, direction: Ve
 
 func spawn_enemy_at(spot: Vector2, elapsed: float, enemies: Array[Node], horde: bool) -> void:
 	var tough = tough_counts(enemies)
-	var mummy_weight := 0
+	var weights: Dictionary = get_spawn_weights(elapsed, tough.x, tough.y, horde)
 	if is_instance_valid(crypt):
 		var mummy_alive := 0
 		for enemy in enemies:
-			if enemy.scene_file_path == MUMMY.resource_path:
+			var data := Enemies.for_enemy(enemy)
+			if data != null and data.spawn_kind == EnemyData.SpawnKind.MUMMY:
 				mummy_alive += 1
-		mummy_weight = CryptPacing.mummy_weight(elapsed, mummy_alive)
-	update_enemy_table(get_spawn_weights(elapsed, tough.x, tough.y, horde), mummy_weight)
+		var mummy_weight := CryptPacing.mummy_weight(elapsed, mummy_alive)
+		weights.rat -= mummy_weight
+		if mummy_weight > 0:
+			weights.mummy = mummy_weight
+	update_enemy_table(weights)
 	var enemy_scene = enemy_table.pick_item()
 	var enemy = enemy_scene.instantiate() as Node2D
-	var speed_index := [basic_enemy_scene, wizard_enemy_scene, brute_enemy_scene].find(enemy_scene)
-	if speed_index >= 0:
+	var spawned := Enemies.for_scene_path(enemy_scene.resource_path)
+	if enemy is EnemyBody and spawned != null:
+		enemy.enemy_id = spawned.id
+	if spawned != null and spawned.speed_goal > 0:
 		var movement := enemy.get_node("VelocityComponent") as VelocityComponent
-		movement.max_speed = Stats.enemy_speed(movement.max_speed, speed_index, elapsed, arena_time_manager.timer.wait_time)
+		movement.max_speed = Stats.enemy_speed(movement.max_speed, spawned.speed_goal, elapsed, arena_time_manager.timer.wait_time)
 	var layer = get_tree().get_first_node_in_group("entities_layer") as Node2D
 	enemy.position = layer.to_local(spot)
 	layer.add_child(enemy)

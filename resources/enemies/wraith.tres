@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://resources/enemies/enemy_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scences/game_object/wraith_enemy/wraith_enemy.tscn" id="2"]
+[ext_resource type="Texture2D" path="res://scences/game_object/wraith_enemy/wraith.png" id="3"]
+
+[resource]
+script = ExtResource("1")
+id = "wraith"
+scene = ExtResource("2")
+display_name = "Wraith"
+portrait = ExtResource("3")
+portrait_color = Color(0.262745, 0.541176, 0.521569, 1)
+description = "A lone hunter that arrives on its own schedule and is never recycled."
+bestiary_order = 3
+spawn_kind = 1
+recycle_exempt = true

@@ -1,67 +1,130 @@
 extends RefCounted
-## The availability rules and guide use the same upgrade resources.
-const AXE = preload("res://resources/upgrades/axe.tres")
-const GREAT_AXE = preload("res://resources/upgrades/axe_size.tres")
-const TWIN_AXES = preload("res://resources/upgrades/axe_twin.tres")
-const LIGHTNING = preload("res://resources/upgrades/lightning.tres")
-const STATIC_FIELD = preload("res://resources/upgrades/lightning_static.tres")
-const OVERCHARGE = preload("res://resources/upgrades/lightning_overcharge.tres")
-const BALLISTA = preload("res://resources/upgrades/ballista.tres")
-const PIERCING_BOLTS = preload("res://resources/upgrades/ballista_pierce.tres")
-const MOBILE_MOUNT = preload("res://resources/upgrades/ballista_mobile.tres")
-const SWORD_DAMAGE = preload("res://resources/upgrades/sword_damage.tres")
-const SWORD_RATE = preload("res://resources/upgrades/sword_rate.tres")
-const CRESCENT_SLASH = preload("res://resources/upgrades/sword_crescent.tres")
-const DUELIST_EDGE = preload("res://resources/upgrades/sword_duelist.tres")
-const PLAYER_SPEED = preload("res://resources/upgrades/player_speed.tres")
-const AXE_DAMAGE = preload("res://resources/upgrades/axe_damage.tres")
-const OBELISK = preload("res://resources/upgrades/obelisk.tres")
-const OBELISK_RADIUS = preload("res://resources/upgrades/obelisk_radius.tres")
-const DEEP_SANDS = preload("res://resources/upgrades/obelisk_deep.tres")
-const ROAMING_RELIC = preload("res://resources/upgrades/obelisk_roaming.tres")
+## Availability, weights, and guide paths come from the upgrade resources.
 
-const STARTING = [LIGHTNING, BALLISTA, AXE, SWORD_RATE, SWORD_DAMAGE, PLAYER_SPEED, OBELISK]
-const SPECIALIZATIONS = {
-	"axe": [GREAT_AXE, TWIN_AXES],
-	"lightning": [STATIC_FIELD, OVERCHARGE],
-	"ballista": [PIERCING_BOLTS, MOBILE_MOUNT],
-	"sword": [CRESCENT_SLASH, DUELIST_EDGE],
-	"obelisk": [DEEP_SANDS, ROAMING_RELIC],
-}
-# Shared stat upgrades. Specializations are added by followups_for().
-const FOLLOWUPS = {
-	"axe": [AXE_DAMAGE],
-	"obelisk": [OBELISK_RADIUS],
-	"lightning": [
-		preload("res://resources/upgrades/lightning_damage.tres"),
-		preload("res://resources/upgrades/lightning_chain.tres"),
-		preload("res://resources/upgrades/lightning_rate.tres"),
-	],
-	"ballista": [
-		preload("res://resources/upgrades/ballista_damage.tres"),
-		preload("res://resources/upgrades/ballista_rate.tres"),
-		preload("res://resources/upgrades/ballista_range.tres"),
-	],
-}
+const FOLDER := "res://resources/upgrades"
+
+static var LIGHTNING: Ability
+static var BALLISTA: Ability
+static var AXE: Ability
+static var OBELISK: Ability
+static var SWORD_DAMAGE: AbilityUpgrade
+static var SWORD_RATE: AbilityUpgrade
+static var PLAYER_SPEED: AbilityUpgrade
+static var STARTING: Array = []
+static var SPECIALIZATIONS: Dictionary = {}
+static var FOLLOWUPS: Dictionary = {}
+
+static var _loaded := false
+static var _by_id: Dictionary = {}
+static var _paths: Array = []
+
+
+static func _static_init() -> void:
+	_ensure()
+
+
+static func _ensure() -> void:
+	if _loaded:
+		return
+	_loaded = true
+	var dir := DirAccess.open(FOLDER)
+	if dir == null:
+		return
+	dir.list_dir_begin()
+	var file_name := dir.get_next()
+	var upgrades: Array[AbilityUpgrade] = []
+	while file_name != "":
+		if not dir.current_is_dir() and file_name.ends_with(".tres"):
+			var upgrade := load(FOLDER.path_join(file_name)) as AbilityUpgrade
+			if upgrade != null and not upgrade.id.is_empty():
+				upgrades.append(upgrade)
+				_by_id[upgrade.id] = upgrade
+		file_name = dir.get_next()
+	dir.list_dir_end()
+
+	LIGHTNING = _by_id.get("lightning")
+	BALLISTA = _by_id.get("ballista")
+	AXE = _by_id.get("axe")
+	OBELISK = _by_id.get("obelisk")
+	SWORD_DAMAGE = _by_id.get("sword_damage")
+	SWORD_RATE = _by_id.get("sword_rate")
+	PLAYER_SPEED = _by_id.get("player_speed")
+
+	var starting: Array[AbilityUpgrade] = []
+	for upgrade in upgrades:
+		if upgrade.starting:
+			starting.append(upgrade)
+	starting.sort_custom(func(a: AbilityUpgrade, b: AbilityUpgrade) -> bool: return a.starting_order < b.starting_order)
+	STARTING = starting
+
+	for upgrade in upgrades:
+		if upgrade.path_id.is_empty():
+			continue
+		if upgrade.specialization:
+			if not SPECIALIZATIONS.has(upgrade.path_id):
+				SPECIALIZATIONS[upgrade.path_id] = []
+			SPECIALIZATIONS[upgrade.path_id].append(upgrade)
+		elif not upgrade.starting:
+			if not FOLLOWUPS.has(upgrade.path_id):
+				FOLLOWUPS[upgrade.path_id] = []
+			FOLLOWUPS[upgrade.path_id].append(upgrade)
+	for path_id in SPECIALIZATIONS:
+		SPECIALIZATIONS[path_id].sort_custom(func(a: AbilityUpgrade, b: AbilityUpgrade) -> bool: return a.followup_order < b.followup_order)
+	for path_id in FOLLOWUPS:
+		FOLLOWUPS[path_id].sort_custom(func(a: AbilityUpgrade, b: AbilityUpgrade) -> bool: return a.followup_order < b.followup_order)
+
+	var owners: Array[AbilityUpgrade] = []
+	for upgrade in upgrades:
+		if not upgrade.path_name.is_empty():
+			owners.append(upgrade)
+	owners.sort_custom(func(a: AbilityUpgrade, b: AbilityUpgrade) -> bool: return a.path_order < b.path_order)
+	for owner in owners:
+		_paths.append({
+			"id": owner.path_id,
+			"name": owner.path_name,
+			"icon": owner.icon_tile,
+			"color": owner.path_color,
+			"root_name": owner.path_root_name if not owner.path_root_name.is_empty() else owner.path_name,
+			"summary": owner.path_summary,
+			"summary_touch": owner.path_summary_touch,
+			"requirement": owner.path_requirement,
+		})
+
+
+static func by_id(id: String) -> AbilityUpgrade:
+	_ensure()
+	return _by_id.get(id)
+
+
+static func paths() -> Array:
+	_ensure()
+	return _paths
 
 
 static func followups_for(id: String) -> Array:
-	var weapon := "sword" if id == SWORD_DAMAGE.id or id == SWORD_RATE.id else id
+	_ensure()
+	var upgrade := by_id(id)
+	var weapon := upgrade.path_id if upgrade != null else id
 	var followups: Array = FOLLOWUPS.get(weapon, []).duplicate()
 	followups.append_array(SPECIALIZATIONS.get(weapon, []))
 	return followups
 
 
+static func shared_for(path_id: String) -> Array:
+	_ensure()
+	var shared: Array = []
+	for upgrade in _by_id.values():
+		if upgrade.path_id == path_id and upgrade.guide_section == "shared":
+			shared.append(upgrade)
+	shared.sort_custom(func(a: AbilityUpgrade, b: AbilityUpgrade) -> bool: return a.guide_order < b.guide_order)
+	return shared
+
+
 static func weight(upgrade: AbilityUpgrade) -> int:
-	if exclusive_alternative(upgrade) != null:
-		return 5
-	if upgrade in FOLLOWUPS["lightning"] or upgrade in FOLLOWUPS["ballista"]:
-		return 8
-	return 10 if (upgrade in STARTING and upgrade != PLAYER_SPEED) or upgrade == AXE_DAMAGE else 5
+	return upgrade.offer_weight
 
 
 static func exclusive_alternative(upgrade: AbilityUpgrade) -> AbilityUpgrade:
-	for pair in SPECIALIZATIONS.values():
-		if upgrade in pair:
-			return pair[1] if upgrade == pair[0] else pair[0]
-	return null
+	if upgrade == null or upgrade.exclusive_id.is_empty():
+		return null
+	return by_id(upgrade.exclusive_id)

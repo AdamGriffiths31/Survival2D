@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://resources/enemies/enemy_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scences/game_object/pharaoh_enemy/pharaoh_enemy.tscn" id="2"]
+[ext_resource type="Texture2D" path="res://scences/game_object/pharaoh_enemy/pharaoh.svg" id="3"]
+
+[resource]
+script = ExtResource("1")
+id = "pharaoh"
+scene = ExtResource("2")
+display_name = "Pharaoh"
+portrait = ExtResource("3")
+portrait_color = Color(0.788235, 0.619608, 0.384314, 1)
+description = "The Royal Crypt boss that arrives after the survival timer ends."
+bestiary_order = 6
+spawn_kind = 3
+crypt_boss = true

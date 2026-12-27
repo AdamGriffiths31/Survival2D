@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://resources/enemies/enemy_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scences/game_object/mummy_enemy/mummy_enemy.tscn" id="2"]
+[ext_resource type="Texture2D" path="res://scences/game_object/mummy_enemy/mummy.svg" id="3"]
+
+[resource]
+script = ExtResource("1")
+id = "mummy"
+scene = ExtResource("2")
+display_name = "Mummy"
+portrait = ExtResource("3")
+portrait_color = Color(0.662745, 0.592157, 0.431373, 1)
+description = "A Royal Crypt guardian that keeps its own pace and living cap."
+bestiary_order = 4
+spawn_kind = 2

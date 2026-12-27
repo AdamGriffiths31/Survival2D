@@ -40,3 +40,28 @@ static func flank_chance(elapsed: float) -> float:
 	if elapsed < 30.0:
 		return 0.0
 	return lerpf(0.55, 0.75, clampf((elapsed - 30.0) / 270.0, 0, 1))
+
+
+static func enemy_weights(elapsed: float, wizard_alive: int, brute_alive: int, _horde := false) -> Dictionary:
+	# Rat / wizard / brute, with progressively tougher mixes.
+	var weights := {"rat": 100, "wizard": 0, "brute": 0}
+	if elapsed >= 225:
+		weights = {"rat": 40, "wizard": 40, "brute": 20}
+	elif elapsed >= 150:
+		weights = {"rat": 45, "wizard": 35, "brute": 20}
+	elif elapsed >= 90:
+		weights = {"rat": 55, "wizard": 30, "brute": 15}
+	elif elapsed >= 45:
+		weights = {"rat": 65, "wizard": 25, "brute": 10}
+	elif elapsed >= 20:
+		weights = {"rat": 80, "wizard": 20, "brute": 0}
+
+	var wizard_limit := 20 if elapsed < 90 else (30 if elapsed < 150 else 35)
+	var brute_limit := 8 if elapsed < 90 else (12 if elapsed < 150 else (16 if elapsed < 225 else 20))
+	if wizard_alive >= wizard_limit:
+		weights.rat += weights.wizard
+		weights.wizard = 0
+	if brute_alive >= brute_limit:
+		weights.rat += weights.brute
+		weights.brute = 0
+	return weights

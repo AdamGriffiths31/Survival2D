@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://resources/enemies/enemy_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scences/game_object/wizard_enemy/wizard_enemy.tscn" id="2"]
+[ext_resource type="Texture2D" path="res://scences/game_object/wizard_enemy.png" id="3"]
+
+[resource]
+script = ExtResource("1")
+id = "wizard"
+scene = ExtResource("2")
+display_name = "Wizard"
+portrait = ExtResource("3")
+portrait_color = Color(0.701961, 0.419608, 0.286275, 1)
+description = "A quicker caster that joins the horde after the opening stretch."
+bestiary_order = 1
+speed_goal = 85
+spawn_kind = 0
+tough_slot = "wizard"
