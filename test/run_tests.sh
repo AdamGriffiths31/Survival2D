@@ -110,6 +110,44 @@ run_smoke() {
 	echo "$name: passed"
 }
 
+run_exported_pack_smoke() {
+	# --export-pack writes project data only, so Android templates are not required.
+	local pack_dir="$ROOT/tmp/export"
+	local pack="$pack_dir/desert-survival.pck"
+	local export_log="$LOG_DIR/export-pack.log"
+	local export_console="$LOG_DIR/export-pack-console.log"
+	local log="$LOG_DIR/exported-pack.log"
+	local console="$LOG_DIR/exported-pack-console.log"
+	local status=0
+	mkdir -p "$pack_dir"
+	rm -f -- "$pack" "$export_log" "$export_console" "$log" "$console"
+	timeout 120 "$GODOT_BIN" --headless --path "$ROOT" --export-pack "Android Debug" "$pack" --log-file "$export_log" </dev/null >"$export_console" 2>&1 || status=$?
+	if [[ "$status" -ne 0 || ! -f "$pack" ]]; then
+		if grep -Eqi "export template|No export template" "$export_log" "$export_console"; then
+			echo "exported-pack: skipped (export templates unavailable)"
+			return 0
+		fi
+		tail -n 80 "$export_console" >&2
+		echo "Godot exited $status while exporting the resource pack. See $export_log" >&2
+		return 1
+	fi
+	if grep -E "ERROR:|SCRIPT ERROR:|Parse Error" "$export_log" "$export_console" >/dev/null; then
+		tail -n 80 "$export_console" >&2
+		echo "Export pack log contains engine errors. See $export_log" >&2
+		return 1
+	fi
+	status=0
+	# The pack excludes test/, so the check script stays on disk and reads res:// from the pack.
+	timeout 60 "$GODOT_BIN" --headless --fixed-fps 60 --main-pack "$pack" --script "$ROOT/test/smoke/exported_pack_check.gd" --log-file "$log" </dev/null >"$console" 2>&1 || status=$?
+	if [[ "$status" -ne 0 ]]; then
+		tail -n 80 "$console" >&2
+		echo "Godot exited $status for exported-pack. See $log" >&2
+		return 1
+	fi
+	"$PYTHON_BIN" -B "$VALIDATOR" log --phase runtime --marker "EXPORT_PACK_OK enemies=7 starting=7 paths=6 spawned=1" "$log" "$console"
+	echo "exported-pack: passed"
+}
+
 import_project
 if [[ "$SUITE" == all || "$SUITE" == unit ]]; then
 	run_gut unit -gdir=res://test/unit
@@ -123,5 +161,6 @@ if [[ "$SUITE" == all || "$SUITE" == smoke ]]; then
 	for arena in sun canyon crypt; do
 		run_smoke "full-run-$arena" "FULL_RUN_OK $arena" 150 -s res://test/smoke/full_run_check.gd -- "--arena=$arena"
 	done
+	run_exported_pack_smoke
 fi
 echo "Requested test runs passed ($SUITE)."

@@ -48,8 +48,9 @@ func test_royal_crypt_adds_mummies_after_two_minutes() -> void:
 
 
 func test_early_spawn_weights_stay_rat_heavy() -> void:
-	assert_eq(Canyon.enemy_weights(0.0, 0, 0), Vector3i(100, 0, 0))
-	assert_eq(Crypt.enemy_weights(0.0, 0, 0), Vector3i(100, 0, 0))
+	assert_eq(Sun.enemy_weights(0.0, 0, 0), {"rat": 100, "wizard": 0, "brute": 0})
+	assert_eq(Canyon.enemy_weights(0.0, 0, 0), {"rat": 100, "wizard": 0, "brute": 0})
+	assert_eq(Crypt.enemy_weights(0.0, 0, 0), {"rat": 100, "wizard": 0, "brute": 0})
 	var canyon_late := Canyon.enemy_weights(360.0, 0, 0)
-	assert_gt(canyon_late.y, 0)
-	assert_gt(canyon_late.z, 0)
+	assert_gt(canyon_late.wizard, 0)
+	assert_gt(canyon_late.brute, 0)

@@ -5,17 +5,11 @@ signal closed
 
 const BUTTON = preload("res://scences/ui/sound_button.tscn")
 const THEME = preload("res://resources/theme/relic_menu.tres")
+const Enemies = preload("res://scripts/enemy_catalog.gd")
 const CARD_SIZE := Vector2(132, 122)
 const COLUMNS := 4
-const PORTRAITS = [
-	{"id": "Rat", "texture": preload("res://scences/game_object/basic_enemy/basic_enemy.png"), "color": Color("8a664d")},
-	{"id": "Wizard", "texture": preload("res://scences/game_object/wizard_enemy.png"), "color": Color("b36b49")},
-	{"id": "Brute", "texture": preload("res://scences/game_object/brute_enemy/brute.svg"), "color": Color("92648a")},
-	{"id": "Wraith", "texture": preload("res://scences/game_object/wraith_enemy/wraith.png"), "color": Color("438a85")},
-	{"id": "Mummy", "texture": preload("res://scences/game_object/mummy_enemy/mummy.svg"), "color": Color("a9976e")},
-	{"id": "Colossus", "texture": preload("res://scences/game_object/colossus_enemy/colossus.png"), "color": Color("b48a4e")},
-	{"id": "Pharaoh", "texture": preload("res://scences/game_object/pharaoh_enemy/pharaoh.svg"), "color": Color("c99e62")},
-]
+
+var PORTRAITS: Array = []
 
 var gallery: ScrollContainer
 var rows: VBoxContainer
@@ -38,6 +32,8 @@ func _ready() -> void:
 	rows.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	rows.add_theme_constant_override("separation", 12)
 	gallery.add_child(rows)
+	for data in Enemies.all():
+		PORTRAITS.append({"id": data.display_name, "texture": data.portrait, "color": data.portrait_color})
 	for portrait in PORTRAITS:
 		add_portrait(portrait)
 

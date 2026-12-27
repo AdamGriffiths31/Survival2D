@@ -2,6 +2,7 @@ extends CharacterBody2D
 class_name EnemyBody
 
 @export var contact_damage: int = 1
+var enemy_id := ""
 
 @onready var visuals: Node2D = $Visuals
 @onready var velocity_component: VelocityComponent = $VelocityComponent

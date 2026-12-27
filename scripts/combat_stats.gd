@@ -19,7 +19,6 @@ const SWORD_DAMAGE_BASE := 5.0
 const SWORD_DAMAGE_FIRST := 10.0
 const SWORD_DAMAGE_STEP := 6.0
 const ENEMY_SPEED_RAMP_START := 30.0
-const ENEMY_SPEED_GOALS := Vector3i(65, 85, 55) # Rat, wizard, brute.
 const STATS = {
 	"sword_damage": [SWORD_DAMAGE_BASE, SWORD_DAMAGE_STEP],
 	"sword_rate": [1.5, -0.15],
@@ -58,7 +57,9 @@ static func damage_bonus(id: String) -> int:
 
 
 # Apply at spawn, relative to the current arena duration. Existing enemies are unchanged.
-static func enemy_speed(base_speed: int, enemy_index: int, elapsed: float, duration: float) -> int:
+static func enemy_speed(base_speed: int, speed_goal: int, elapsed: float, duration: float) -> int:
+	if speed_goal <= 0:
+		return base_speed
 	var ramp_end := maxf(duration, ENEMY_SPEED_RAMP_START + 1.0)
 	var fraction := clampf(inverse_lerp(ENEMY_SPEED_RAMP_START, ramp_end, elapsed), 0.0, 1.0)
-	return roundi(lerpf(base_speed, ENEMY_SPEED_GOALS[enemy_index], fraction))
+	return roundi(lerpf(base_speed, speed_goal, fraction))

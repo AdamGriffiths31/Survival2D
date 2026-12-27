@@ -10,7 +10,6 @@ var active_screen: CanvasLayer
 var run_ended := false
 
 const Catalog = preload("res://scripts/upgrade_catalog.gd")
-const LIGHTNING = Catalog.LIGHTNING
 var upgrade_sword_rate = Catalog.SWORD_RATE
 
 

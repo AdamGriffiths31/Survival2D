@@ -36,20 +36,12 @@ func _ready() -> void:
 
 
 static func information(id: String) -> Dictionary:
-	match id:
-		"sword":
-			return {"summary": "Automatically strikes nearby enemies", "requirement": "After your first Sword upgrade", "shared": [Catalog.SWORD_DAMAGE, Catalog.SWORD_RATE]}
-		"axe":
-			return {"summary": "A spinning blade sweeps nearby enemies", "requirement": "Unlock the weapon first", "shared": Catalog.FOLLOWUPS[id]}
-		"lightning":
-			return {"summary": "Chains lightning between enemies", "requirement": "Unlock the weapon first", "shared": Catalog.FOLLOWUPS[id]}
-		"ballista":
-			return {"summary": "Deployable turret  |  %s" % ("Tap to place" if TouchMode.enabled() else "Q then click"), "requirement": "Unlock the weapon first", "shared": Catalog.FOLLOWUPS[id]}
-		"obelisk":
-			return {"summary": "Slows nearby enemies  |  %s" % ("Tap to place" if TouchMode.enabled() else "E then click"), "requirement": "Unlock the weapon first", "shared": Catalog.FOLLOWUPS[id]}
-		"movement":
-			return {"summary": "Improve your mobility", "requirement": "Available from start", "shared": [Catalog.PLAYER_SPEED]}
-	return {"summary": "", "requirement": "", "shared": Catalog.FOLLOWUPS.get(id, [])}
+	for path in Catalog.paths():
+		if path.id != id:
+			continue
+		var summary: String = path.summary_touch if TouchMode.enabled() and not String(path.summary_touch).is_empty() else path.summary
+		return {"summary": summary, "requirement": path.requirement, "shared": Catalog.shared_for(id), "root_name": path.root_name}
+	return {"summary": "", "requirement": "", "shared": Catalog.shared_for(id), "root_name": ""}
 
 
 func show_path(path: Dictionary) -> void:
@@ -90,7 +82,7 @@ func render_path(path: Dictionary, details: Dictionary, branches: Array) -> void
 		starter.tooltip_text = path_data.requirement
 		starter.mouse_filter = Control.MOUSE_FILTER_PASS
 		add_icon(starter, path.icon, Rect2(5, 4, ROOT_WIDTH - 10, 38))
-		var root_name: String = "Lightning" if path.id == "lightning" else ("Obelisk" if path.id == "obelisk" else path.name)
+		var root_name: String = path_data.root_name if not String(path_data.root_name).is_empty() else path.name
 		label(starter, root_name, Rect2(3, 43, ROOT_WIDTH - 6, 16), 13, IVORY, HEADING, HORIZONTAL_ALIGNMENT_CENTER)
 		content.draw.connect(draw_connections.bind(content, centers, root_center))
 	label(content, "SHARED UPGRADES" if has_branches else "AVAILABLE FROM START", Rect2(shared_x, 0, shared_width, 18), 14, GOLD, MONO)
@@ -161,7 +153,7 @@ func add_icon(parent: Control, tile: int, bounds: Rect2) -> void:
 
 
 func tile_for(upgrade: AbilityUpgrade) -> int:
-	return UpgradeCard.CARDS.get(upgrade.id, [0])[0]
+	return upgrade.icon_tile
 
 
 func add_limit(parent: Control, levels: int, right: float, y: float) -> void:

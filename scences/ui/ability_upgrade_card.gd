@@ -3,43 +3,12 @@ extends Control
 signal selected
 
 const TouchMode = preload("res://scripts/touch_mode.gd")
+const Catalog = preload("res://scripts/upgrade_catalog.gd")
 const ATLAS = preload("res://assets/ui/desert_relics.png")
 const CARD_SIZE = Vector2(196, 249)
 const INK = Color("302035")
 const GOLD = Color("ffca6a")
 const TEAL = Color("276b6a")
-const RUST = Color("954528")
-const BLUE = Color("354f76")
-const PLUM = Color("733958")
-
-# Tile, accent, family, qualitative effect, optional essential context.
-const CARDS = {
-	"lightning": [0, TEAL, "CHAIN", "Chained lightning"],
-	"axe": [1, RUST, "ORBIT", "Spinning axe"],
-	"ballista": [2, BLUE, "DEPLOY", "Deployable turret", "Press Q to place."],
-	"sword_damage": [3, PLUM, "SWORD", "Increased damage"],
-	"sword_rate": [4, PLUM, "SWORD", "Reduced cooldown"],
-	"sword_crescent": [3, PLUM, "CRESCENT", "Wider strikes", "Locks Duelist's Edge."],
-	"sword_duelist": [4, PLUM, "DUELIST", "Stronger vs elites", "Locks Crescent Slash."],
-	"axe_damage": [5, RUST, "AXE", "Increased damage"],
-	"axe_size": [5, RUST, "SIZE", "Larger blade", "Locks Twin Axes."],
-	"axe_twin": [1, RUST, "TWIN", "Extra axe", "Locks Great Axe."],
-	"player_speed": [6, Color("506332"), "MOVEMENT", "Faster movement"],
-	"lightning_damage": [7, TEAL, "STAFF", "Increased damage"],
-	"lightning_chain": [8, TEAL, "STAFF", "More targets"],
-	"lightning_rate": [9, TEAL, "STAFF", "Reduced cooldown"],
-	"lightning_static": [8, TEAL, "STATIC", "Slows enemies", "Locks Overcharge."],
-	"lightning_overcharge": [7, TEAL, "SURGE", "Stronger first hit", "Locks Static Field."],
-	"ballista_damage": [10, BLUE, "BALLISTA", "Increased damage"],
-	"ballista_range": [11, BLUE, "BALLISTA", "Increased range"],
-	"ballista_rate": [12, BLUE, "BALLISTA", "Faster reload"],
-	"ballista_pierce": [10, BLUE, "PIERCE", "Bolts pierce foes", "Locks Mobile Mount."],
-	"ballista_mobile": [11, BLUE, "MOBILE", "Relocatable turret", "Locks Piercing Bolts."],
-	"obelisk": [13, Color("65507d"), "CONTROL", "Slows nearby foes", "Press E to place."],
-	"obelisk_radius": [14, Color("65507d"), "OBELISK", "Larger slow field"],
-	"obelisk_deep": [15, Color("65507d"), "DEEP", "Stronger slow", "Locks Roaming Relic."],
-	"obelisk_roaming": [13, Color("65507d"), "ROAMING", "Relocatable relic", "Locks Deep Sands."],
-}
 
 
 @onready var name_label: Label = $%NameLabel
@@ -63,10 +32,9 @@ func _ready():
 
 
 func set_ability_upgrade(upgrade: AbilityUpgrade, rank: int = 1):
-	var card = CARDS.get(upgrade.id, [0, TEAL, "UPGRADE", "Improved ability"])
-	tile = card[0]
-	accent = card[1]
-	tag = card[2]
+	tile = upgrade.icon_tile
+	accent = upgrade.accent
+	tag = upgrade.card_family
 	if upgrade.max_quantity != 1:
 		tag += "  %d" % rank
 		if upgrade.max_quantity > 0:
@@ -78,17 +46,17 @@ func set_ability_upgrade(upgrade: AbilityUpgrade, rank: int = 1):
 
 
 static func effect_for(id: String) -> String:
-	return CARDS.get(id, [0, TEAL, "UPGRADE", "Improved ability"])[3]
+	var upgrade := Catalog.by_id(id)
+	return upgrade.card_effect if upgrade != null else "Improved ability"
 
 
 static func note_for(id: String) -> String:
-	if TouchMode.enabled():
-		if id == "ballista":
-			return "Tap Ballista to place."
-		if id == "obelisk":
-			return "Tap Obelisk to place."
-	var info: Array = CARDS.get(id, [])
-	return info[4] if info.size() > 4 else ""
+	var upgrade := Catalog.by_id(id)
+	if upgrade == null:
+		return ""
+	if TouchMode.enabled() and not upgrade.touch_note.is_empty():
+		return upgrade.touch_note
+	return upgrade.card_note
 
 
 func _draw():

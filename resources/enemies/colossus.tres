@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://resources/enemies/enemy_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scences/game_object/colossus_enemy/colossus_enemy.tscn" id="2"]
+[ext_resource type="Texture2D" path="res://scences/game_object/colossus_enemy/colossus.png" id="3"]
+
+[resource]
+script = ExtResource("1")
+id = "colossus"
+scene = ExtResource("2")
+display_name = "Colossus"
+portrait = ExtResource("3")
+portrait_color = Color(0.705882, 0.541176, 0.305882, 1)
+description = "The outdoor arena boss that arrives after the survival timer ends."
+bestiary_order = 5
+spawn_kind = 3
