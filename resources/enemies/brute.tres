@@ -11,7 +11,6 @@ scene = ExtResource("2")
 display_name = "Brute"
 portrait = ExtResource("3")
 portrait_color = Color(0.572549, 0.392157, 0.541176, 1)
-description = "A slow, durable foe that appears once the arena heats up."
 bestiary_order = 2
 speed_goal = 55
 spawn_kind = 0

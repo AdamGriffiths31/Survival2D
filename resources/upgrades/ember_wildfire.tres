@@ -7,7 +7,6 @@ script = ExtResource("1")
 id = "ember_wildfire"
 max_quantity = 1
 name = "Wildfire"
-description = "The burning trail becomes 50% wider."
 icon_tile = 18
 accent = Color(0.64, 0.27, 0.15, 1)
 card_family = "WILDFIRE"

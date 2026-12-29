@@ -1,5 +1,5 @@
 extends Node
-## Shared positional one-shots. Live enemies no longer carry idle audio players.
+## Shared positional one-shots.
 
 const POOL_SIZE := 24
 const HIT_STREAMS: Array[AudioStream] = [

@@ -9,7 +9,6 @@ ability_controller_scene = ExtResource("2")
 id = "ember_trail"
 max_quantity = 1
 name = "Ember Trail"
-description = "Moving leaves burning sand that damages pursuing enemies."
 icon_tile = 16
 accent = Color(0.64, 0.27, 0.15, 1)
 card_family = "TRAIL"

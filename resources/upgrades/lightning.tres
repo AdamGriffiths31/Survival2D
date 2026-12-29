@@ -9,7 +9,6 @@ ability_controller_scene = ExtResource("1")
 id = "lightning"
 max_quantity = 1
 name = "Lightning Staff"
-description = "Automatically zap up to 3 enemies for 8 damage each."
 icon_tile = 0
 accent = Color(0.152941, 0.419608, 0.415686, 1)
 card_family = "CHAIN"

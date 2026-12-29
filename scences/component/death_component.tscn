@@ -1,6 +1,5 @@
-[gd_scene load_steps=15 format=3 uid="uid://dx0jnjkhur08p"]
+[gd_scene load_steps=14 format=3 uid="uid://dx0jnjkhur08p"]
 
-[ext_resource type="Texture2D" uid="uid://cv6td6euojxk2" path="res://scences/game_object/basic_enemy/basic_enemy.png" id="1_jme3p"]
 [ext_resource type="Script" uid="uid://gvm4axp0afjr" path="res://scences/component/death_component.gd" id="1_wba4c"]
 
 [sub_resource type="Animation" id="Animation_s5y1d"]
@@ -83,7 +82,6 @@ libraries = {
 [node name="GPUParticles2D" type="GPUParticles2D" parent="."]
 emitting = false
 amount = 1
-texture = ExtResource("1_jme3p")
 lifetime = 0.5
 one_shot = true
 fixed_fps = 0

@@ -56,11 +56,6 @@ static func value(id: String, level: int = 0) -> float:
 	return maxf(0.05, result) if id.ends_with("_rate") else result
 
 
-static func damage_bonus(id: String) -> int:
-	var rule: Array = STATS[id]
-	return roundi(rule[1] / rule[0] * 100.0)
-
-
 # Apply at spawn, relative to the current arena duration. Existing enemies are unchanged.
 static func enemy_speed(base_speed: int, speed_goal: int, elapsed: float, duration: float) -> int:
 	if speed_goal <= 0:

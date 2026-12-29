@@ -3,10 +3,6 @@ extends "res://scences/ability/placeable_controller.gd"
 const Stats = preload("res://scripts/combat_stats.gd")
 const Turret = preload("res://scences/ability/ballista/ballista.gd")
 
-var turret: Turret:
-	get:
-		return deployed as Turret
-
 func weapon_name() -> String:
 	return "Ballista"
 

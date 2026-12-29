@@ -11,7 +11,6 @@ scene = ExtResource("2")
 display_name = "Rat"
 portrait = ExtResource("3")
 portrait_color = Color(0.541176, 0.4, 0.301961, 1)
-description = "A common desert scavenger that closes in on the player."
 bestiary_order = 0
 speed_goal = 65
 spawn_kind = 0

@@ -4,7 +4,6 @@ class_name AbilityUpgrade
 @export var id: String
 @export var max_quantity: int
 @export var name: String
-@export_multiline var description: String
 
 @export var icon_tile: int = 0
 @export var accent: Color = Color("276b6a")

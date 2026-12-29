@@ -1,5 +1,5 @@
 extends Node2D
-## Four shared low-cost glow textures, pixel flames and sparse deterministic dust.
+## Shared glow texture, pixel flames and sparse deterministic dust.
 ## Updates at 20 Hz, pauses with combat, and never consumes the game RNG.
 
 var torch_positions: Array[Vector2] = []
@@ -30,10 +30,6 @@ func _ready() -> void:
 		glow.material=additive
 		add_child(glow)
 		glows.append(glow)
-
-func set_enabled(enabled: bool) -> void:
-	visible=enabled
-	set_process(enabled)
 
 func _process(delta: float) -> void:
 	elapsed+=delta

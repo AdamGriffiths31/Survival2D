@@ -7,7 +7,6 @@ script = ExtResource("1_bxluk")
 id = "axe_damage"
 max_quantity = 0
 name = "Axe Damage"
-description = "Increases axe damage by 10%"
 icon_tile = 5
 accent = Color(0.584314, 0.270588, 0.156863, 1)
 card_family = "AXE"

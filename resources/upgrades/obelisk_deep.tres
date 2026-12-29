@@ -7,7 +7,6 @@ script = ExtResource("1")
 id = "obelisk_deep"
 max_quantity = 1
 name = "Deep Sands"
-description = "Enemies are slowed further inside the vortex."
 icon_tile = 15
 accent = Color(0.396078, 0.313725, 0.490196, 1)
 card_family = "DEEP"

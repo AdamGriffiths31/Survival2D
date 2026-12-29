@@ -7,7 +7,6 @@ script = ExtResource("1")
 id = "lightning_static"
 max_quantity = 1
 name = "Static Field"
-description = "Struck enemies move 25% slower for 1.2s. Locks Overcharge."
 icon_tile = 8
 accent = Color(0.152941, 0.419608, 0.415686, 1)
 card_family = "STATIC"

@@ -27,7 +27,6 @@ func test_catalog_registers_every_live_enemy() -> void:
 		assert_eq(data.scene.resource_path, EXPECTED[i][2])
 		assert_eq(data.portrait.resource_path, EXPECTED[i][3])
 		assert_eq(data.bestiary_order, i)
-		assert_false(data.description.is_empty(), data.id)
 	assert_eq(Enemies.by_id("wizard").tough_slot, "wizard")
 	assert_eq(Enemies.by_id("brute").tough_slot, "brute")
 	assert_true(Enemies.by_id("wraith").recycle_exempt)

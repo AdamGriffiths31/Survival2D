@@ -7,7 +7,6 @@ script = ExtResource("1")
 id = "lightning_chain"
 max_quantity = 5
 name = "Chain Lightning"
-description = "Lightning can jump to one more enemy per cast."
 icon_tile = 8
 accent = Color(0.152941, 0.419608, 0.415686, 1)
 card_family = "STAFF"

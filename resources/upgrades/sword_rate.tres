@@ -7,7 +7,6 @@ script = ExtResource("1_pyxp1")
 id = "sword_rate"
 max_quantity = 10
 name = "Sword Quickness"
-description = "Increases sword attack rate"
 icon_tile = 4
 accent = Color(0.450980, 0.223529, 0.345098, 1)
 card_family = "SWORD"

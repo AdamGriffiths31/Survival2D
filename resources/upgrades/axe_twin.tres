@@ -7,7 +7,6 @@ script = ExtResource("1_upgrade")
 id = "axe_twin"
 max_quantity = 1
 name = "Twin Axes"
-description = "Adds a second axe opposite the first. Each deals 75% damage. Excludes Great Axe."
 icon_tile = 1
 accent = Color(0.584314, 0.270588, 0.156863, 1)
 card_family = "TWIN"

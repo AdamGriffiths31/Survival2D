@@ -10,7 +10,6 @@ var active_screen: CanvasLayer
 var run_ended := false
 
 const Catalog = preload("res://scripts/upgrade_catalog.gd")
-var upgrade_sword_rate = Catalog.SWORD_RATE
 
 
 func _ready():

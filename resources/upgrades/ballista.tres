@@ -9,7 +9,6 @@ ability_controller_scene = ExtResource("1")
 id = "ballista"
 max_quantity = 1
 name = "Ballista"
-description = "Press Q to place a ballista. Its position is fixed for this run."
 icon_tile = 2
 accent = Color(0.207843, 0.309804, 0.462745, 1)
 card_family = "DEPLOY"

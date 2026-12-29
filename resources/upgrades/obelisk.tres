@@ -9,7 +9,6 @@ ability_controller_scene = ExtResource("1")
 id = "obelisk"
 max_quantity = 1
 name = "Sunstone Obelisk"
-description = "Deploy a relic that slows nearby enemies in its vortex."
 icon_tile = 13
 accent = Color(0.396078, 0.313725, 0.490196, 1)
 card_family = "CONTROL"

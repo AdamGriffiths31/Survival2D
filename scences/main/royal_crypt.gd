@@ -13,8 +13,6 @@ const TORCHES := [Vector2(-255, -212), Vector2(255, -212), Vector2(-255, 212), V
 const CryptPacing = preload("res://scripts/royal_crypt_pacing.gd")
 const Atmosphere = preload("res://scences/main/crypt_atmosphere.gd")
 
-var atmosphere: Node2D
-
 
 func _ready() -> void:
 	floor_bounds = FLOOR
@@ -25,7 +23,7 @@ func _ready() -> void:
 		obstacles.append(Rect2(p - Vector2(20, 20), Vector2(40, 40)))
 	obstacles.append(PLINTH)
 	initialize_layout()
-	atmosphere = Atmosphere.new()
+	var atmosphere = Atmosphere.new()
 	atmosphere.name = "Atmosphere"
 	atmosphere.torch_positions.assign(TORCHES)
 	add_child(atmosphere)

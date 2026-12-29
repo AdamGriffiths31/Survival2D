@@ -4,11 +4,7 @@ extends RefCounted
 const FOLDER := "res://resources/upgrades"
 
 static var LIGHTNING: Ability
-static var BALLISTA: Ability
-static var AXE: Ability
-static var OBELISK: Ability
 static var SWORD_DAMAGE: AbilityUpgrade
-static var SWORD_RATE: AbilityUpgrade
 static var PLAYER_SPEED: AbilityUpgrade
 static var STARTING: Array = []
 static var SPECIALIZATIONS: Dictionary = {}
@@ -35,11 +31,7 @@ static func _ensure() -> void:
 			_by_id[upgrade.id] = upgrade
 
 	LIGHTNING = _by_id.get("lightning")
-	BALLISTA = _by_id.get("ballista")
-	AXE = _by_id.get("axe")
-	OBELISK = _by_id.get("obelisk")
 	SWORD_DAMAGE = _by_id.get("sword_damage")
-	SWORD_RATE = _by_id.get("sword_rate")
 	PLAYER_SPEED = _by_id.get("player_speed")
 
 	var starting: Array[AbilityUpgrade] = []
