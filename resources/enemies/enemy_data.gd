@@ -9,7 +9,6 @@ enum SpawnKind { WEIGHTED, WRAITH, MUMMY, BOSS }
 @export var display_name: String
 @export var portrait: Texture2D
 @export var portrait_color: Color = Color.WHITE
-@export_multiline var description: String
 @export var bestiary_order: int = 0
 ## End-of-run speed. Zero keeps the scene's own max_speed for the whole run.
 @export var speed_goal: int = 0

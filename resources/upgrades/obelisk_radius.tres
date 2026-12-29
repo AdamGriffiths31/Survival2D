@@ -7,7 +7,6 @@ script = ExtResource("1")
 id = "obelisk_radius"
 max_quantity = 3
 name = "Wider Vortex"
-description = "Increases the sand vortex radius."
 icon_tile = 14
 accent = Color(0.396078, 0.313725, 0.490196, 1)
 card_family = "OBELISK"

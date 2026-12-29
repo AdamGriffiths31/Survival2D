@@ -7,7 +7,6 @@ script = ExtResource("1_04we8")
 id = "sword_damage"
 max_quantity = 0
 name = "Sword Damage"
-description = "Raises damage to 10, then adds 6 damage per upgrade"
 icon_tile = 3
 accent = Color(0.450980, 0.223529, 0.345098, 1)
 card_family = "SWORD"

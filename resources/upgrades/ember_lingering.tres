@@ -7,7 +7,6 @@ script = ExtResource("1")
 id = "ember_lingering"
 max_quantity = 1
 name = "Lingering Embers"
-description = "New embers last 4 seconds instead of 2.4 seconds."
 icon_tile = 19
 accent = Color(0.64, 0.27, 0.15, 1)
 card_family = "LINGER"

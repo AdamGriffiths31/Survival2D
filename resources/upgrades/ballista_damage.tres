@@ -7,7 +7,6 @@ script = ExtResource("1")
 id = "ballista_damage"
 max_quantity = 5
 name = "Heavy Bolts"
-description = "Ballistas deal 5 more damage per shot."
 icon_tile = 10
 accent = Color(0.207843, 0.309804, 0.462745, 1)
 card_family = "BALLISTA"

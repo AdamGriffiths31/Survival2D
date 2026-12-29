@@ -7,7 +7,6 @@ script = ExtResource("1")
 id = "ballista_mobile"
 max_quantity = 1
 name = "Mobile Mount"
-description = "Press Q to redeploy the same turret every 20s. Locks Piercing Bolts."
 icon_tile = 11
 accent = Color(0.207843, 0.309804, 0.462745, 1)
 card_family = "MOBILE"

@@ -9,7 +9,6 @@ ability_controller_scene = ExtResource("1_lxg8a")
 id = "axe"
 max_quantity = 1
 name = "Axe"
-description = "Periodically sends out a spinning axe"
 icon_tile = 1
 accent = Color(0.584314, 0.270588, 0.156863, 1)
 card_family = "ORBIT"

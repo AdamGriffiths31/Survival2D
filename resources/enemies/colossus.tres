@@ -11,6 +11,5 @@ scene = ExtResource("2")
 display_name = "Colossus"
 portrait = ExtResource("3")
 portrait_color = Color(0.705882, 0.541176, 0.305882, 1)
-description = "The outdoor arena boss that arrives after the survival timer ends."
 bestiary_order = 5
 spawn_kind = 3

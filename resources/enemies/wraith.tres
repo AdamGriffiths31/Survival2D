@@ -11,7 +11,6 @@ scene = ExtResource("2")
 display_name = "Wraith"
 portrait = ExtResource("3")
 portrait_color = Color(0.262745, 0.541176, 0.521569, 1)
-description = "A lone hunter that arrives on its own schedule and is never recycled."
 bestiary_order = 3
 spawn_kind = 1
 recycle_exempt = true

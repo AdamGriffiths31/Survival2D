@@ -7,7 +7,6 @@ script = ExtResource("1")
 id = "obelisk_roaming"
 max_quantity = 1
 name = "Roaming Relic"
-description = "Allows the obelisk to be relocated after a cooldown."
 icon_tile = 13
 accent = Color(0.396078, 0.313725, 0.490196, 1)
 card_family = "ROAMING"

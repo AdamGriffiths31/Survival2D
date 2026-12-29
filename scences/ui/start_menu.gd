@@ -167,9 +167,9 @@ func show_levels(open: bool) -> void:
 		show_page(Page.LEVELS if open else Page.HOME, desert_button if open else start_button)
 
 
-func show_settings(open: bool, set_focus: bool = true) -> void:
+func show_settings(open: bool) -> void:
 	var focus: Control = music_slider if open else settings_button
-	show_page(Page.SETTINGS if open else Page.HOME, focus if set_focus else null)
+	show_page(Page.SETTINGS if open else Page.HOME, focus)
 
 
 func show_upgrade_guide(open: bool) -> void:

@@ -7,7 +7,6 @@ script = ExtResource("1_ocgv3")
 id = "player_speed"
 max_quantity = 2
 name = "Move Speed"
-description = "Increases player movement speed by 10%"
 icon_tile = 6
 accent = Color(0.313725, 0.388235, 0.196078, 1)
 card_family = "MOVEMENT"

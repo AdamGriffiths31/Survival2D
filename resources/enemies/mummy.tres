@@ -11,6 +11,5 @@ scene = ExtResource("2")
 display_name = "Mummy"
 portrait = ExtResource("3")
 portrait_color = Color(0.662745, 0.592157, 0.431373, 1)
-description = "A Royal Crypt guardian that keeps its own pace and living cap."
 bestiary_order = 4
 spawn_kind = 2

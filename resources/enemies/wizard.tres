@@ -11,7 +11,6 @@ scene = ExtResource("2")
 display_name = "Wizard"
 portrait = ExtResource("3")
 portrait_color = Color(0.701961, 0.419608, 0.286275, 1)
-description = "A quicker caster that joins the horde after the opening stretch."
 bestiary_order = 1
 speed_goal = 85
 spawn_kind = 0
