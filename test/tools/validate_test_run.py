@@ -15,16 +15,14 @@ EDITOR_ERRORS = {
     'ERROR: Condition "!tasks.has(p_task)" is true.',
 }
 IMPORT_PATH = (
-    r"(?:res://\.godot/imported/(?:ui\.png-[0-9a-f]{32}\.ctex|"
-    r"Rockboxcond12\.ttf-[0-9a-f]{32}\.fontdata)|"
-    r"res://assets/ui/ui\.png|res://resources/theme/Rockboxcond12\.ttf|"
+    r"(?:res://\.godot/imported/Rockboxcond12\.ttf-[0-9a-f]{32}\.fontdata|"
+    r"res://resources/theme/Rockboxcond12\.ttf|"
     r"res://resources/theme/theme\.tres)"
 )
 BOOTSTRAP_ERRORS = [
-    re.compile(r"ERROR: Unable to open file: res://\.godot/imported/ui\.png-[0-9a-f]{32}\.ctex\."),
     re.compile(r"ERROR: Cannot open file 'res://\.godot/imported/Rockboxcond12\.ttf-[0-9a-f]{32}\.fontdata'\."),
     re.compile(r"ERROR: Failed loading resource: " + IMPORT_PATH + r"\. Make sure resources have been imported by opening the project in the editor at least once\."),
-    re.compile(r"ERROR: res://resources/theme/theme\.tres:\d+ - Parse Error: \[ext_resource\] referenced non-existent resource at: res://(?:assets/ui/ui\.png|resources/theme/Rockboxcond12\.ttf)\."),
+    re.compile(r"ERROR: res://resources/theme/theme\.tres:\d+ - Parse Error: \[ext_resource\] referenced non-existent resource at: res://resources/theme/Rockboxcond12\.ttf\."),
     re.compile(r"ERROR: Error loading custom project theme 'res://resources/theme/theme\.tres'"),
 ]
 # Existing Godot 4.4 shutdown diagnostics. Only allow these after a
