@@ -22,10 +22,10 @@ class LogChecks(unittest.TestCase):
         self.assertEqual(inspect_log(leak + "\n" + MARKER, "runtime", MARKER)[0], [leak])
 
     def test_cold_theme_retry_is_narrow(self):
-        line = "ERROR: res://resources/theme/theme.tres:11 - Parse Error: [ext_resource] referenced non-existent resource at: res://assets/ui/ui.png."
+        line = "ERROR: res://resources/theme/theme.tres:11 - Parse Error: [ext_resource] referenced non-existent resource at: res://resources/theme/Rockboxcond12.ttf."
         self.assertEqual(inspect_log(line, "import-first"), ([], True))
         self.assertEqual(inspect_log(line, "import-retry")[0], [line])
-        other = "ERROR: res://scences/main/main.tscn:11 - Parse Error: [ext_resource] referenced non-existent resource at: res://assets/ui/ui.png."
+        other = "ERROR: res://scences/main/main.tscn:11 - Parse Error: [ext_resource] referenced non-existent resource at: res://resources/theme/Rockboxcond12.ttf."
         self.assertEqual(inspect_log(other, "import-first")[0], [other])
 
     def test_editor_error_is_not_allowed_in_game(self):
